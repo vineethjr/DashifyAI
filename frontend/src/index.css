@@ -1,91 +1,50 @@
 @import "tailwindcss";
 
-/* Film theme: remaps the existing cyan / blue / violet / slate utilities used by
-   every component to a sunset palette, so no component needs rewriting. */
 @theme {
-  --font-display: "Fraunces", "Playfair Display", Georgia, serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-
-  --color-cyan-50: #fff4e8;
-  --color-cyan-200: #ffe0bd;
-  --color-cyan-300: #ffd0a0;
-  --color-cyan-400: #ffb26b;
-  --color-cyan-500: #f08a4b;
-  --color-cyan-600: #c9602e;
-  --color-cyan-700: #9c4524;
-  --color-cyan-800: #7a361d;
-
-  --color-blue-400: #ee7a7a;
-  --color-blue-500: #e05a6d;
-
-  --color-violet-50: #fdf0f6;
-  --color-violet-200: #f3c4dc;
-  --color-violet-300: #eaa0c4;
-  --color-violet-400: #d77aa8;
-  --color-violet-500: #b84f8a;
-  --color-violet-600: #8e3a73;
-
-  --color-slate-300: #e6d6c8;
-  --color-slate-400: #bfae9f;
-  --color-slate-500: #968578;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: #05070c;
-  color: #f6e9dc;
+  background: #090d16;
+  color: #f1f5f9;
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-::selection { background: rgba(255, 178, 107, 0.35); }
-
-/* Four-corner frame marks (kept from the old HUD) */
-.brackets {
-  background:
-    linear-gradient(currentColor, currentColor) top left / 14px 1px,
-    linear-gradient(currentColor, currentColor) top left / 1px 14px,
-    linear-gradient(currentColor, currentColor) top right / 14px 1px,
-    linear-gradient(currentColor, currentColor) top right / 1px 14px,
-    linear-gradient(currentColor, currentColor) bottom left / 14px 1px,
-    linear-gradient(currentColor, currentColor) bottom left / 1px 14px,
-    linear-gradient(currentColor, currentColor) bottom right / 14px 1px,
-    linear-gradient(currentColor, currentColor) bottom right / 1px 14px;
-  background-repeat: no-repeat;
+::selection {
+  background: rgba(56, 189, 248, 0.25);
+  color: inherit;
 }
-
-/* Projector flicker + gate weave */
-@keyframes flicker {
-  0%, 100% { opacity: 1; }
-  47% { opacity: 0.94; }
-  50% { opacity: 0.86; }
-  53% { opacity: 0.97; }
-}
-@keyframes weave {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(0.4px, -0.3px); }
-  50% { transform: translate(-0.3px, 0.4px); }
-  75% { transform: translate(0.3px, 0.2px); }
-}
-.film-flicker { animation: flicker 5s steps(1) infinite; }
-.film-weave { animation: weave 0.9s steps(2) infinite; }
-
-/* Chapter label swap */
-@keyframes chapter-in {
-  from { opacity: 0; transform: translateY(6px); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-.chapter-swap { display: inline-block; animation: chapter-in 0.5s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .film-flicker, .film-weave, .chapter-swap { animation: none; }
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 178, 107, 0.3); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 178, 107, 0.6); }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}

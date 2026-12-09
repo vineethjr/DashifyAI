@@ -17,8 +17,7 @@ import DataHealthSection from "./components/DataHealthSection";
 import AskDataSection from "./components/AskDataSection";
 import Toast from "./components/Toast";
 import LoadingSkeleton from "./components/LoadingSkeleton";
-import FilmStage from "./components/FilmStage";
-import FollowCursorLabel from "./components/FollowCursorLabel";
+import Navbar from "./components/Navbar";
 import Chapter, { CHAPTERS } from "./components/Chapter";
 import AIIntro from "./components/AIIntro";
 
@@ -50,7 +49,7 @@ function App() {
   const [tableData, setTableData] = useState([]);
   const [sheetsData, setSheetsData] = useState({});
   const [dragActive, setDragActive] = useState(false);
-  const darkMode = true; // the film is always shot at dusk
+  const [darkMode, setDarkMode] = useState(true);
   const [activeChapter, setActiveChapter] = useState(0);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -428,18 +427,38 @@ function App() {
   };
 
   return (
-    <div className="relative min-h-screen text-[#f6e9dc]">
-      <FilmStage chapter={activeChapter} chapters={CHAPTERS} rowCount={filteredData.length} />
-      <FollowCursorLabel
-        label={`Chapter ${CHAPTERS[activeChapter].roman}: ${CHAPTERS[activeChapter].title}`}
+    <div
+      className={`relative min-h-screen transition-colors duration-300 ${
+        darkMode ? "bg-[#090d16] text-slate-100" : "bg-slate-50 text-slate-900"
+      }`}
+    >
+      {/* Subtle, noise-free ambient gradient */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background: darkMode
+            ? "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.08), transparent)"
+            : "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(14, 165, 233, 0.07), transparent)",
+        }}
+      />
+
+      <Navbar
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        sections={CHAPTERS}
+        activeSection={activeChapter}
+        hasData={hasTableData}
+        rowCount={filteredData.length}
       />
 
       <main
         ref={dashboardRef}
-        className="relative z-10 mx-auto max-w-6xl px-6 md:px-16 pt-[9vh] pb-[9vh]"
+        className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 pb-16"
       >
-        <Chapter index={0} onActive={setActiveChapter}>
-          <div className="space-y-8">
+        <Chapter index={0} onActive={setActiveChapter} darkMode={darkMode}>
+          <div className="space-y-6">
+            <AIIntro darkMode={darkMode} />
             <Header
               darkMode={darkMode}
               downloadPDF={downloadPDF}
@@ -448,7 +467,6 @@ function App() {
               exportEditedExcel={exportEditedExcel}
               hasData={hasAnyRows}
             />
-            <AIIntro darkMode={darkMode} />
           </div>
 
           <UploadSection
@@ -465,21 +483,43 @@ function App() {
           />
 
           {hasAnyRows && (
-            <div className="mb-8 space-y-3">
-              <div className="rounded-3xl border border-white/10 bg-black/30 backdrop-blur-xl p-4">
+            <div className="mt-6 mb-6 space-y-3">
+              <div
+                className={`rounded-2xl border px-4 py-3 transition-colors ${
+                  darkMode
+                    ? "border-white/[0.08] bg-[#0f1623]/80 focus-within:border-sky-400/40"
+                    : "border-slate-200 bg-white focus-within:border-sky-500"
+                }`}
+              >
                 <input
                   type="text"
-                  placeholder="Search the reel..."
+                  placeholder="Search rows, columns, or values..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-transparent outline-none text-white placeholder:text-slate-500"
+                  className={`w-full bg-transparent text-sm outline-none ${
+                    darkMode
+                      ? "text-white placeholder:text-slate-500"
+                      : "text-slate-900 placeholder:text-slate-400"
+                  }`}
                 />
               </div>
               {activeFilter && (
-                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm border bg-cyan-500/15 border-cyan-400/30 text-cyan-300">
+                <span
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium border ${
+                    darkMode
+                      ? "bg-sky-500/10 border-sky-400/25 text-sky-300"
+                      : "bg-sky-50 border-sky-200 text-sky-700"
+                  }`}
+                >
                   <FiFilter />
-                  Filtered by <strong>{activeFilter.column}</strong> = <strong>{activeFilter.value}</strong>
-                  <button type="button" onClick={() => setActiveFilter(null)} aria-label="Clear filter">
+                  Filtered by <strong>{activeFilter.column}</strong> ={" "}
+                  <strong>{activeFilter.value}</strong>
+                  <button
+                    type="button"
+                    onClick={() => setActiveFilter(null)}
+                    aria-label="Clear filter"
+                    className="ml-1 hover:opacity-75"
+                  >
                     <FiX />
                   </button>
                 </span>
@@ -488,15 +528,33 @@ function App() {
           )}
 
           {sheets.length > 1 && (
-            <div className="mb-8 rounded-3xl border border-white/10 bg-black/30 backdrop-blur-xl p-5 flex items-center gap-4">
-              <span className="text-sm font-medium text-slate-300">Active sheet</span>
+            <div
+              className={`mb-6 rounded-2xl border p-4 flex items-center gap-4 ${
+                darkMode
+                  ? "border-white/[0.08] bg-[#0f1623]/80"
+                  : "border-slate-200 bg-white"
+              }`}
+            >
+              <span
+                className={`text-sm font-medium ${
+                  darkMode ? "text-slate-300" : "text-slate-700"
+                }`}
+              >
+                Active sheet
+              </span>
               <select
                 value={selectedSheet}
                 onChange={(e) => handleSheetChange(e.target.value)}
-                className="border border-white/10 bg-[#1a1020] text-white px-4 py-2.5 rounded-xl outline-none text-sm"
+                className={`border px-3.5 py-2 rounded-xl outline-none text-sm ${
+                  darkMode
+                    ? "border-white/10 bg-[#090d16] text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-900"
+                }`}
               >
                 {sheets.map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
                 ))}
               </select>
             </div>
@@ -508,7 +566,7 @@ function App() {
         ) : (
           hasTableData && (
             <>
-              <Chapter index={1} onActive={setActiveChapter}>
+              <Chapter index={1} onActive={setActiveChapter} darkMode={darkMode}>
                 <KPISection darkMode={darkMode} tableData={filteredData} numericMetrics={numericMetrics} />
                 <DataHealthSection
                   darkMode={darkMode}
@@ -518,7 +576,7 @@ function App() {
                 />
               </Chapter>
 
-              <Chapter index={2} onActive={setActiveChapter}>
+              <Chapter index={2} onActive={setActiveChapter} darkMode={darkMode}>
                 {numericKeys.map((yKey) => (
                   <ChartSection
                     key={yKey}
@@ -534,16 +592,16 @@ function App() {
                 ))}
               </Chapter>
 
-              <Chapter index={3} onActive={setActiveChapter}>
+              <Chapter index={3} onActive={setActiveChapter} darkMode={darkMode}>
                 <PivotSection darkMode={darkMode} pivotData={pivotData} groupBy={xKey} numericKeys={numericKeys} />
                 <InsightsSection darkMode={darkMode} tableData={filteredData} insights={insights} />
               </Chapter>
 
-              <Chapter index={4} onActive={setActiveChapter}>
+              <Chapter index={4} onActive={setActiveChapter} darkMode={darkMode}>
                 <AskDataSection darkMode={darkMode} summary={datasetSummary} apiBaseUrl={API_BASE_URL} />
               </Chapter>
 
-              <Chapter index={5} onActive={setActiveChapter}>
+              <Chapter index={5} onActive={setActiveChapter} darkMode={darkMode}>
                 <TableSection darkMode={darkMode} tableData={filteredData} handleCellChange={handleCellChange} />
               </Chapter>
             </>
@@ -552,9 +610,14 @@ function App() {
 
         <Toast toast={toast} />
 
-        <footer className="mt-16 py-16 text-center">
-          <p className="font-display italic text-2xl text-amber-100">Fin.</p>
-          <p className="mt-3 text-sm text-slate-400">© 2026 All Rights Reserved — VJR Associates</p>
+        <footer
+          className={`mt-16 border-t pt-8 pb-6 text-center text-xs ${
+            darkMode
+              ? "border-white/[0.08] text-slate-500"
+              : "border-slate-200 text-slate-500"
+          }`}
+        >
+          <p>DashifyAI · © 2026 VJR Associates. All rights reserved.</p>
         </footer>
       </main>
     </div>

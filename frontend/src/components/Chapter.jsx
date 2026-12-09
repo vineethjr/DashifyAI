@@ -1,40 +1,46 @@
 import { useEffect, useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 
 export const CHAPTERS = [
-  { roman: "I", title: "Overture", line: "Load a spreadsheet and the lights come up on your data." },
-  { roman: "II", title: "The Numbers", line: "Every metric, health check and warning sign, held in frame." },
-  { roman: "III", title: "The Picture", line: "Pick an axis and watch the story take shape across each measure." },
-  { roman: "IV", title: "The Cut", line: "Pivots and observations that trim the data down to what matters." },
-  { roman: "V", title: "Dialogue", line: "Ask your dataset a question and get a plain answer back." },
-  { roman: "VI", title: "The Edit Room", line: "Change any cell and the whole film re-renders around it." },
+  {
+    id: "overview",
+    navLabel: "Overview",
+    title: "Workspace Overview",
+    line: "Upload a spreadsheet or load a sample dataset to generate your analytics workspace.",
+  },
+  {
+    id: "metrics",
+    navLabel: "Metrics",
+    title: "Key Metrics & Data Health",
+    line: "Core performance indicators, completeness checks, and one-click data hygiene.",
+  },
+  {
+    id: "charts",
+    navLabel: "Charts",
+    title: "Visual Analytics",
+    line: "Interactive charts across your numeric and categorical dimensions.",
+  },
+  {
+    id: "insights",
+    navLabel: "Insights",
+    title: "Pivot Summary & Insights",
+    line: "Grouped aggregations and automated pattern detection across your dataset.",
+  },
+  {
+    id: "ask-ai",
+    navLabel: "Ask AI",
+    title: "Ask Your Data",
+    line: "Ask questions in plain English and receive answers grounded in your active dataset.",
+  },
+  {
+    id: "data",
+    navLabel: "Data",
+    title: "Data Editor",
+    line: "Inspect and edit cells inline with instant updates across every chart and metric.",
+  },
 ];
 
-function Word({ word, progress, range }) {
-  const opacity = useTransform(progress, range, [0.15, 1]);
-  const y = useTransform(progress, range, [6, 0]);
-  return (
-    <motion.span style={{ opacity, y }} className="inline-block mr-[0.28em]">
-      {word}
-    </motion.span>
-  );
-}
-
-/** Words light up one by one as the line scrolls into the middle of the frame. */
-function ScrollWords({ text, className = "" }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 88%", "start 45%"] });
-  const words = text.split(" ");
-  return (
-    <p ref={ref} className={className}>
-      {words.map((w, i) => (
-        <Word key={i} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />
-      ))}
-    </p>
-  );
-}
-
-export default function Chapter({ index, onActive, children }) {
+export default function Chapter({ index, onActive, darkMode = true, children }) {
   const ref = useRef(null);
   const meta = CHAPTERS[index];
 
@@ -43,25 +49,50 @@ export default function Chapter({ index, onActive, children }) {
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => entry.isIntersecting && onActive?.(index),
-      { rootMargin: "-40% 0px -40% 0px" }
+      { rootMargin: "-30% 0px -55% 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, [index, onActive]);
 
   return (
-    <section ref={ref} className="relative py-20 md:py-28">
-      <header className="mx-auto mb-14 max-w-2xl text-center">
-        <p className="font-display italic text-amber-300/80 text-lg">Chapter {meta.roman}</p>
-        <h2 className="mt-1 font-display text-5xl md:text-7xl font-light tracking-tight text-amber-50">
-          {meta.title}
-        </h2>
-        <ScrollWords
-          text={meta.line}
-          className="mt-6 font-display text-xl md:text-2xl leading-relaxed text-slate-300"
-        />
-      </header>
+    <motion.section
+      id={`section-${index}`}
+      ref={ref}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="relative scroll-mt-24 py-10 md:py-14"
+    >
+      {index > 0 && (
+        <header className="mb-8 flex flex-col gap-1.5 border-b pb-5 border-white/[0.08] data-[light=true]:border-slate-200" data-light={!darkMode}>
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`font-mono text-xs font-medium tracking-wider ${
+                darkMode ? "text-sky-400" : "text-sky-600"
+              }`}
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h2
+              className={`font-display text-2xl md:text-3xl font-semibold tracking-tight ${
+                darkMode ? "text-slate-100" : "text-slate-900"
+              }`}
+            >
+              {meta.title}
+            </h2>
+          </div>
+          <p
+            className={`text-sm md:text-base max-w-2xl ${
+              darkMode ? "text-slate-400" : "text-slate-600"
+            }`}
+          >
+            {meta.line}
+          </p>
+        </header>
+      )}
       {children}
-    </section>
+    </motion.section>
   );
 }
