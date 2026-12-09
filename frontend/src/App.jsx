@@ -418,6 +418,37 @@ function App() {
     showToast(`Column '${columnName}' added`, "success");
   };
 
+  const handleDeleteRows = (rowKeys) => {
+    if (!tableData.length || !Array.isArray(rowKeys) || !rowKeys.length) return;
+    const keySet = new Set(rowKeys);
+    const updatedData = tableData.filter(
+      (row, idx) => !keySet.has(row._rowId ?? idx)
+    );
+    const removedCount = tableData.length - updatedData.length;
+    setTableData(updatedData);
+    if (selectedSheet) {
+      setSheetsData((prev) => ({ ...prev, [selectedSheet]: updatedData }));
+    }
+    showToast(`Deleted ${removedCount} row(s)`, "success");
+  };
+
+  const handleDeleteColumn = (columnName) => {
+    if (!columnName || !tableData.length) return;
+    const updatedData = tableData.map((row) => {
+      const copy = { ...row };
+      delete copy[columnName];
+      return copy;
+    });
+    setTableData(updatedData);
+    if (selectedSheet) {
+      setSheetsData((prev) => ({ ...prev, [selectedSheet]: updatedData }));
+    }
+    if (activeFilter?.column === columnName) {
+      setActiveFilter(null);
+    }
+    showToast(`Column '${columnName}' deleted`, "success");
+  };
+
   const exportEditedExcel = () => {
     if (!tableData.length) return;
     const cleanRows = stripRowIds(tableData);
@@ -628,6 +659,8 @@ function App() {
                         <TableSection
                           tableData={filteredData}
                           handleCellChange={handleCellChange}
+                          handleDeleteRows={handleDeleteRows}
+                          handleDeleteColumn={handleDeleteColumn}
                         />
                       </Reveal>
                     </section>

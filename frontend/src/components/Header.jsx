@@ -73,18 +73,22 @@ function Header({
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <a href="#hero" className="flex items-center gap-2.5 group">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-accent text-white shadow-xs transition-transform duration-200 group-hover:scale-105">
+          <div className="relative flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent/80 text-white shadow-sm ring-1 ring-inset ring-white/20 transition-transform duration-200 group-hover:scale-105">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="13" width="3.5" height="7" rx="1.2" fill="currentColor" fillOpacity="0.65" />
+              <rect x="10.25" y="9" width="3.5" height="11" rx="1.2" fill="currentColor" fillOpacity="0.85" />
+              <rect x="16.5" y="4.5" width="3.5" height="15.5" rx="1.2" fill="currentColor" />
               <path
-                d="M5 18V11m5 7V6m5 12v-5m4 5V9"
+                d="M4.5 9.5L10.5 5.5L16.5 2.5"
                 stroke="currentColor"
-                strokeWidth="2.4"
+                strokeWidth="1.6"
                 strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
           </div>
           <span className="text-[15px] font-semibold tracking-tight text-fg">
-            DashifyAI
+            Dashify<span className="text-accent">AI</span>
           </span>
         </a>
 
