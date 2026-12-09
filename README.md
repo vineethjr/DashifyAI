@@ -4,6 +4,8 @@ DashifyAI is an AI-powered analytics dashboard platform that converts Excel and 
 
 Built with React, Vite, Tailwind CSS, Recharts, and Flask.
 
+📄 **[Download Full Project Report (PDF)](./DashifyAI_Project_Report_Vineeth_J.pdf)** — Comprehensive documentation covering system architecture, tech stack, module design, and API specification.
+
 ---
 
 ## Features
