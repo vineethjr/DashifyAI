@@ -20,6 +20,7 @@ import Toast from "./components/Toast";
 import LoadingSkeleton from "./components/LoadingSkeleton";
 import AnimatedBackground from "./components/AnimatedBackground";
 import CursorSpotlight from "./components/CursorSpotlight";
+import MissionTelemetryHUD from "./components/MissionTelemetryHUD";
 import AIIntro from "./components/AIIntro";
 
 import {
@@ -438,6 +439,7 @@ function App() {
     >
       <AnimatedBackground darkMode={darkMode} />
       <CursorSpotlight darkMode={darkMode} />
+      <MissionTelemetryHUD darkMode={darkMode} rowCount={filteredData.length} />
 
       <div ref={dashboardRef} className="relative z-10 max-w-7xl mx-auto">
         <div className="space-y-8">

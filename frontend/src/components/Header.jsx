@@ -61,12 +61,12 @@ function Header({
           </motion.div>
 
           <div>
-            <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
+            <h1 className="font-display text-3xl md:text-4xl tracking-[0.06em] bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
               DashifyAI
             </h1>
             <div className="flex items-center gap-2 mt-2">
               <FiActivity className="text-cyan-400 animate-pulse" />
-              <p className={`text-sm tracking-wide ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+              <p className={`font-mono text-[0.7rem] uppercase tracking-[0.16em] ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
                 Realtime AI Analytics Platform
               </p>
             </div>

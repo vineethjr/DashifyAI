@@ -21,9 +21,32 @@ function KPISection({ darkMode = true, numericMetrics }) {
         >
           <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
 
+          {/* Orbit rings — rotating on card hover */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 200"
+            className={`pointer-events-none absolute -top-10 -right-10 size-44 transition-transform duration-[1.2s] group-hover:rotate-45 ${
+              darkMode ? "text-cyan-300/10" : "text-cyan-600/10"
+            }`}
+          >
+            {[0, 1, 2].map((k) => (
+              <ellipse
+                key={k}
+                cx="100"
+                cy="100"
+                rx={42 + k * 18}
+                ry={18 + k * 8}
+                fill="none"
+                stroke="currentColor"
+                transform={`rotate(${-20 + k * 14} 100 100)`}
+              />
+            ))}
+            <circle cx="100" cy="100" r="7" fill="currentColor" />
+          </svg>
+
           <div className="relative z-10 flex items-center justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.25em] font-medium text-slate-500">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] font-medium text-slate-500">
                 {metric.yKey}
               </p>
 

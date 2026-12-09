@@ -67,7 +67,12 @@ function InsightsSection({ darkMode = true, insights }) {
                 >
                   {icons[index % icons.length]}
                 </div>
-                <h3 className="text-lg font-medium">Insight {index + 1}</h3>
+                <h3 className="text-lg font-medium flex items-center gap-2">
+                  <span className={`font-mono text-xs ${darkMode ? "text-cyan-400" : "text-cyan-600"}`}>
+                    0{index + 1}
+                  </span>
+                  <span>Observation</span>
+                </h3>
               </div>
 
               <p className={`leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-700"}`}>

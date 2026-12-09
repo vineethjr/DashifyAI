@@ -6,12 +6,20 @@ function AIIntro({ darkMode = true }) {
     <SpotlightCard
       darkMode={darkMode}
       hoverLift={-2}
-      className="mb-5 rounded-[30px] px-8 py-5"
+      className="mb-5 rounded-[30px] px-8 py-6"
     >
+      {/* HUD corner brackets */}
+      <div
+        aria-hidden="true"
+        className={`brackets pointer-events-none absolute inset-3 ${
+          darkMode ? "text-cyan-400/25" : "text-cyan-600/25"
+        }`}
+      />
+
       <div className="relative z-10 flex items-center gap-3 mb-4">
-        <div className="w-3 h-3 rounded-full bg-cyan-400 animate-pulse" />
+        <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
         <span
-          className={`text-sm tracking-[0.2em] uppercase ${
+          className={`font-mono text-xs tracking-[0.2em] uppercase ${
             darkMode ? "text-cyan-300" : "text-cyan-700 font-medium"
           }`}
         >
