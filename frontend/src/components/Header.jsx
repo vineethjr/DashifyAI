@@ -155,16 +155,18 @@ function Header({
             <span>Export Excel</span>
           </button>
 
-          <motion.button
-            type="button"
-            whileHover={{ rotate: 18, scale: 1.06 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => setDarkMode(!darkMode)}
-            aria-label="Toggle theme"
-            className={`w-14 h-14 rounded-2xl border backdrop-blur-xl flex items-center justify-center text-xl transition-colors duration-200 ${actionBtn}`}
-          >
-            {darkMode ? <FiSun /> : <FiMoon />}
-          </motion.button>
+          {setDarkMode && (
+            <motion.button
+              type="button"
+              whileHover={{ rotate: 18, scale: 1.06 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setDarkMode(!darkMode)}
+              aria-label="Toggle theme"
+              className={`w-14 h-14 rounded-2xl border backdrop-blur-xl flex items-center justify-center text-xl transition-colors duration-200 ${actionBtn}`}
+            >
+              {darkMode ? <FiSun /> : <FiMoon />}
+            </motion.button>
+          )}
 
           <motion.button
             type="button"

@@ -4,7 +4,6 @@ import jsPDF from "jspdf";
 import { toPng } from "html-to-image";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { motion } from "framer-motion";
 import { FiX, FiFilter } from "react-icons/fi";
 
 import Header from "./components/Header";
@@ -18,9 +17,9 @@ import DataHealthSection from "./components/DataHealthSection";
 import AskDataSection from "./components/AskDataSection";
 import Toast from "./components/Toast";
 import LoadingSkeleton from "./components/LoadingSkeleton";
-import AnimatedBackground from "./components/AnimatedBackground";
-import CursorSpotlight from "./components/CursorSpotlight";
-import MissionTelemetryHUD from "./components/MissionTelemetryHUD";
+import FilmStage from "./components/FilmStage";
+import FollowCursorLabel from "./components/FollowCursorLabel";
+import Chapter, { CHAPTERS } from "./components/Chapter";
 import AIIntro from "./components/AIIntro";
 
 import {
@@ -51,7 +50,8 @@ function App() {
   const [tableData, setTableData] = useState([]);
   const [sheetsData, setSheetsData] = useState({});
   const [dragActive, setDragActive] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
+  const darkMode = true; // the film is always shot at dusk
+  const [activeChapter, setActiveChapter] = useState(0);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState(null);
@@ -428,200 +428,136 @@ function App() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className={`min-h-screen relative overflow-hidden px-6 py-8 transition-colors duration-300 ${
-        darkMode
-          ? "bg-[#020617] text-white"
-          : "bg-gradient-to-br from-slate-50 via-sky-50/40 to-indigo-50/50 text-slate-900"
-      }`}
-    >
-      <AnimatedBackground darkMode={darkMode} />
-      <CursorSpotlight darkMode={darkMode} />
-      <MissionTelemetryHUD darkMode={darkMode} rowCount={filteredData.length} />
+    <div className="relative min-h-screen text-[#f6e9dc]">
+      <FilmStage chapter={activeChapter} chapters={CHAPTERS} rowCount={filteredData.length} />
+      <FollowCursorLabel
+        label={`Chapter ${CHAPTERS[activeChapter].roman}: ${CHAPTERS[activeChapter].title}`}
+      />
 
-      <div ref={dashboardRef} className="relative z-10 max-w-7xl mx-auto">
-        <div className="space-y-8">
-          <Header
+      <main
+        ref={dashboardRef}
+        className="relative z-10 mx-auto max-w-6xl px-6 md:px-16 pt-[9vh] pb-[9vh]"
+      >
+        <Chapter index={0} onActive={setActiveChapter}>
+          <div className="space-y-8">
+            <Header
+              darkMode={darkMode}
+              downloadPDF={downloadPDF}
+              handleAddRow={handleAddRow}
+              handleAddColumn={handleAddColumn}
+              exportEditedExcel={exportEditedExcel}
+              hasData={hasAnyRows}
+            />
+            <AIIntro darkMode={darkMode} />
+          </div>
+
+          <UploadSection
             darkMode={darkMode}
-            setDarkMode={setDarkMode}
-            downloadPDF={downloadPDF}
-            handleAddRow={handleAddRow}
-            handleAddColumn={handleAddColumn}
-            exportEditedExcel={exportEditedExcel}
-            hasData={hasAnyRows}
+            dragActive={dragActive}
+            setDragActive={setDragActive}
+            file={file}
+            setFile={setFile}
+            handleUpload={handleUpload}
+            handleLoadSample={handleLoadSample}
+            onInvalidFile={(errMsg) => showToast(errMsg, "error")}
+            loading={loading}
+            message={message}
           />
 
-          <AIIntro darkMode={darkMode} />
-        </div>
-
-        <UploadSection
-          darkMode={darkMode}
-          dragActive={dragActive}
-          setDragActive={setDragActive}
-          file={file}
-          setFile={setFile}
-          handleUpload={handleUpload}
-          handleLoadSample={handleLoadSample}
-          onInvalidFile={(errMsg) => showToast(errMsg, "error")}
-          loading={loading}
-          message={message}
-        />
-
-        {/* SEARCH & ACTIVE CROSS-FILTER */}
-        {hasAnyRows && (
-          <div className="mt-8 mb-8 space-y-3">
-            <div
-              className={`rounded-3xl border backdrop-blur-xl p-4 ${
-                darkMode
-                  ? "border-white/10 bg-white/[0.03]"
-                  : "border-slate-200 bg-white/90"
-              }`}
-            >
-              <input
-                type="text"
-                placeholder="Search data..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={`w-full bg-transparent outline-none ${
-                  darkMode
-                    ? "text-white placeholder:text-slate-500"
-                    : "text-slate-900 placeholder:text-slate-400"
-                }`}
-              />
-            </div>
-
-            {activeFilter && (
-              <div className="flex items-center gap-3">
-                <span
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm border ${
-                    darkMode
-                      ? "bg-cyan-500/15 border-cyan-400/30 text-cyan-300"
-                      : "bg-cyan-50 border-cyan-300 text-cyan-800"
-                  }`}
-                >
+          {hasAnyRows && (
+            <div className="mb-8 space-y-3">
+              <div className="rounded-3xl border border-white/10 bg-black/30 backdrop-blur-xl p-4">
+                <input
+                  type="text"
+                  placeholder="Search the reel..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full bg-transparent outline-none text-white placeholder:text-slate-500"
+                />
+              </div>
+              {activeFilter && (
+                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm border bg-cyan-500/15 border-cyan-400/30 text-cyan-300">
                   <FiFilter />
-                  Filtered by <strong>{activeFilter.column}</strong> ={" "}
-                  <strong>{activeFilter.value}</strong>
-                  <button
-                    type="button"
-                    onClick={() => setActiveFilter(null)}
-                    className="ml-1 hover:opacity-75"
-                    aria-label="Clear filter"
-                  >
+                  Filtered by <strong>{activeFilter.column}</strong> = <strong>{activeFilter.value}</strong>
+                  <button type="button" onClick={() => setActiveFilter(null)} aria-label="Clear filter">
                     <FiX />
                   </button>
                 </span>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
 
-        {/* SHEETS */}
-        {sheets.length > 1 && (
-          <div
-            className={`mb-8 rounded-3xl border backdrop-blur-xl p-5 flex items-center gap-4 ${
-              darkMode
-                ? "border-white/10 bg-white/[0.03]"
-                : "border-slate-200 bg-white/90"
-            }`}
-          >
-            <span className={`text-sm font-medium ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
-              Active Sheet:
-            </span>
-            <select
-              value={selectedSheet}
-              onChange={(e) => handleSheetChange(e.target.value)}
-              className={`border px-4 py-2.5 rounded-xl outline-none text-sm ${
-                darkMode
-                  ? "bg-[#0f172a] border-white/10 text-white"
-                  : "bg-white border-slate-300 text-slate-900"
-              }`}
-            >
-              {sheets.map((sheet, index) => (
-                <option key={index} value={sheet}>
-                  {sheet}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+          {sheets.length > 1 && (
+            <div className="mb-8 rounded-3xl border border-white/10 bg-black/30 backdrop-blur-xl p-5 flex items-center gap-4">
+              <span className="text-sm font-medium text-slate-300">Active sheet</span>
+              <select
+                value={selectedSheet}
+                onChange={(e) => handleSheetChange(e.target.value)}
+                className="border border-white/10 bg-[#1a1020] text-white px-4 py-2.5 rounded-xl outline-none text-sm"
+              >
+                {sheets.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          )}
+        </Chapter>
 
-        {/* DASHBOARD */}
         {loading ? (
           <LoadingSkeleton darkMode={darkMode} />
         ) : (
           hasTableData && (
             <>
-              <KPISection
-                darkMode={darkMode}
-                tableData={filteredData}
-                numericMetrics={numericMetrics}
-              />
-
-              <DataHealthSection
-                darkMode={darkMode}
-                health={dataHealth}
-                onFillMissing={handleFillMissing}
-                onRemoveDuplicates={handleRemoveDuplicates}
-              />
-
-              {numericKeys.map((yKey) => (
-                <ChartSection
-                  key={yKey}
+              <Chapter index={1} onActive={setActiveChapter}>
+                <KPISection darkMode={darkMode} tableData={filteredData} numericMetrics={numericMetrics} />
+                <DataHealthSection
                   darkMode={darkMode}
-                  tableData={filteredData}
-                  chartType={chartConfigs[yKey] || chartTypes[yKey] || "bar"}
-                  xKey={xKey}
-                  yKey={yKey}
-                  allColumns={allColumns}
-                  handleChartTypeChange={handleChartTypeChange}
-                  onCategoryClick={handleCategoryClick}
+                  health={dataHealth}
+                  onFillMissing={handleFillMissing}
+                  onRemoveDuplicates={handleRemoveDuplicates}
                 />
-              ))}
+              </Chapter>
 
-              <PivotSection
-                darkMode={darkMode}
-                pivotData={pivotData}
-                groupBy={xKey}
-                numericKeys={numericKeys}
-              />
+              <Chapter index={2} onActive={setActiveChapter}>
+                {numericKeys.map((yKey) => (
+                  <ChartSection
+                    key={yKey}
+                    darkMode={darkMode}
+                    tableData={filteredData}
+                    chartType={chartConfigs[yKey] || chartTypes[yKey] || "bar"}
+                    xKey={xKey}
+                    yKey={yKey}
+                    allColumns={allColumns}
+                    handleChartTypeChange={handleChartTypeChange}
+                    onCategoryClick={handleCategoryClick}
+                  />
+                ))}
+              </Chapter>
 
-              <InsightsSection
-                darkMode={darkMode}
-                tableData={filteredData}
-                insights={insights}
-              />
+              <Chapter index={3} onActive={setActiveChapter}>
+                <PivotSection darkMode={darkMode} pivotData={pivotData} groupBy={xKey} numericKeys={numericKeys} />
+                <InsightsSection darkMode={darkMode} tableData={filteredData} insights={insights} />
+              </Chapter>
 
-              <AskDataSection
-                darkMode={darkMode}
-                summary={datasetSummary}
-                apiBaseUrl={API_BASE_URL}
-              />
+              <Chapter index={4} onActive={setActiveChapter}>
+                <AskDataSection darkMode={darkMode} summary={datasetSummary} apiBaseUrl={API_BASE_URL} />
+              </Chapter>
 
-              <TableSection
-                darkMode={darkMode}
-                tableData={filteredData}
-                handleCellChange={handleCellChange}
-              />
+              <Chapter index={5} onActive={setActiveChapter}>
+                <TableSection darkMode={darkMode} tableData={filteredData} handleCellChange={handleCellChange} />
+              </Chapter>
             </>
           )
         )}
 
         <Toast toast={toast} />
 
-        <footer
-          className={`mt-16 border-t py-8 text-center text-sm ${
-            darkMode
-              ? "border-white/5 text-slate-500"
-              : "border-slate-200 text-slate-600"
-          }`}
-        >
-          <p>© 2026 All Rights Reserved — VJR Associates</p>
+        <footer className="mt-16 py-16 text-center">
+          <p className="font-display italic text-2xl text-amber-100">Fin.</p>
+          <p className="mt-3 text-sm text-slate-400">© 2026 All Rights Reserved — VJR Associates</p>
         </footer>
-      </div>
-    </motion.div>
+      </main>
+    </div>
   );
 }
 
