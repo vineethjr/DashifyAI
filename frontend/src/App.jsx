@@ -430,19 +430,12 @@ function App() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className={`min-h-screen relative overflow-hidden px-6 py-8 transition-colors duration-300 ${
-        darkMode ? "bg-[#020617] text-white" : "bg-slate-100 text-slate-900"
+        darkMode
+          ? "bg-[#020617] text-white"
+          : "bg-gradient-to-br from-slate-50 via-sky-50/40 to-indigo-50/50 text-slate-900"
       }`}
     >
-      <AnimatedBackground />
-
-      <div
-        className="fixed inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
-        }}
-      />
+      <AnimatedBackground darkMode={darkMode} />
 
       <div ref={dashboardRef} className="relative z-10 max-w-7xl mx-auto">
         <div className="space-y-8">

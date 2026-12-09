@@ -34,12 +34,12 @@ function Header({
   };
 
   const surface = darkMode
-    ? "border-white/10 bg-white/[0.03] text-white"
-    : "border-slate-200 bg-white/90 text-slate-900";
+    ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
+    : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]";
 
   const actionBtn = darkMode
     ? "border-white/10 bg-white/[0.04] text-white hover:border-cyan-400/20 hover:bg-cyan-500/10"
-    : "border-slate-200 bg-slate-100 text-slate-800 hover:border-cyan-500/40 hover:bg-cyan-50";
+    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-500/40 hover:bg-cyan-50 hover:text-cyan-900";
 
   return (
     <motion.div
@@ -50,7 +50,6 @@ function Header({
         rounded-[34px]
         border backdrop-blur-2xl
         px-8 py-5
-        shadow-[0_10px_50px_rgba(0,0,0,0.25)]
         ${surface}
       `}
     >

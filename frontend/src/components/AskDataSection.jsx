@@ -45,10 +45,10 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`mt-10 rounded-[32px] border backdrop-blur-2xl p-8 shadow-[0_10px_50px_rgba(0,0,0,0.25)] ${
+      className={`mt-10 rounded-[32px] border backdrop-blur-2xl p-8 ${
         darkMode
-          ? "border-white/10 bg-white/[0.03] text-white"
-          : "border-slate-200 bg-white/90 text-slate-900"
+          ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
+          : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
       }`}
     >
       <div className="flex items-center gap-3 mb-4">

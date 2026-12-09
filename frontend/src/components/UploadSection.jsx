@@ -57,8 +57,8 @@ function UploadSection({
   };
 
   const cardSurface = darkMode
-    ? "border-white/10 hover:border-cyan-400/20 bg-white/[0.03] text-white"
-    : "border-slate-200 hover:border-cyan-500/40 bg-white/90 text-slate-900";
+    ? "border-white/10 hover:border-cyan-400/20 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)] hover:shadow-[0_20px_70px_rgba(0,0,0,0.35)]"
+    : "border-slate-200/80 hover:border-cyan-500/40 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)] hover:shadow-[0_16px_40px_rgba(15,23,42,0.09)]";
 
   const mutedText = darkMode ? "text-slate-400" : "text-slate-600";
 
@@ -72,8 +72,6 @@ function UploadSection({
         rounded-[32px]
         border backdrop-blur-2xl
         p-8 md:p-10
-        shadow-[0_10px_50px_rgba(0,0,0,0.25)]
-        hover:shadow-[0_20px_70px_rgba(0,0,0,0.35)]
         transition-all duration-300
         mb-10
         ${cardSurface}

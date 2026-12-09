@@ -20,12 +20,11 @@ function KPISection({ darkMode = true, numericMetrics }) {
           whileHover={{ y: -6 }}
           className={`
             relative overflow-hidden rounded-[32px] border backdrop-blur-2xl p-7
-            shadow-[0_10px_50px_rgba(0,0,0,0.25)] hover:shadow-[0_20px_70px_rgba(6,182,212,0.12)]
             transition-all duration-300
             ${
               darkMode
-                ? "border-white/10 bg-white/[0.03] hover:border-cyan-400/20 text-white"
-                : "border-slate-200 bg-white/90 hover:border-cyan-500/40 text-slate-900"
+                ? "border-white/10 bg-white/[0.03] hover:border-cyan-400/20 text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)] hover:shadow-[0_20px_70px_rgba(6,182,212,0.12)]"
+                : "border-slate-200/80 bg-white/95 hover:border-cyan-500/40 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)] hover:shadow-[0_16px_40px_rgba(6,182,212,0.12)]"
             }
           `}
         >

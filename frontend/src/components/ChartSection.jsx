@@ -94,12 +94,11 @@ function ChartSection({
       data-chart-capture="true"
       data-chart-title={yKey}
       className={`
-        relative overflow-hidden rounded-[32px] border backdrop-blur-2xl p-8
-        shadow-[0_10px_50px_rgba(0,0,0,0.25)] mt-10
+        relative overflow-hidden rounded-[32px] border backdrop-blur-2xl p-8 mt-10
         ${
           darkMode
-            ? "border-white/10 bg-white/[0.03] text-white"
-            : "border-slate-200 bg-white/90 text-slate-900"
+            ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
+            : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
         }
       `}
     >

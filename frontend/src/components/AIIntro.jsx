@@ -7,11 +7,11 @@ function AIIntro({ darkMode = true }) {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       className={`
-        mb-5 rounded-[30px] border backdrop-blur-2xl px-8 py-4 shadow-[0_10px_50px_rgba(0,0,0,0.25)]
+        mb-5 rounded-[30px] border backdrop-blur-2xl px-8 py-5
         ${
           darkMode
-            ? "border-cyan-400/10 bg-black/20"
-            : "border-slate-200 bg-white/80"
+            ? "border-cyan-400/10 bg-black/20 shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
+            : "border-slate-200/80 bg-white/95 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
         }
       `}
     >
