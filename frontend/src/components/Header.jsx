@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   FiDownload,
+  FiActivity,
   FiPlus,
   FiGrid,
   FiFileText,
   FiCheck,
   FiX,
 } from "react-icons/fi";
+import { motion } from "framer-motion";
 import SpotlightCard from "./SpotlightCard";
 
 function Header({
-  darkMode,
+  darkMode = true,
   downloadPDF,
   handleAddRow,
   handleAddColumn,
@@ -19,6 +21,19 @@ function Header({
 }) {
   const [addingCol, setAddingCol] = useState(false);
   const [colName, setColName] = useState("");
+  const titleRef = useRef(null);
+
+  const handleTitlePointerMove = (e) => {
+    const el = titleRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const mx = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    el.style.setProperty("--mx", mx.toFixed(3));
+  };
+
+  const handleTitlePointerLeave = () => {
+    titleRef.current?.style.setProperty("--mx", "0.5");
+  };
 
   const submitColumn = (e) => {
     e.preventDefault();
@@ -29,50 +44,67 @@ function Header({
     setAddingCol(false);
   };
 
-  const actionBtn = darkMode
-    ? "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/20 hover:bg-white/[0.08] hover:text-white hover:-translate-y-0.5 active:scale-95"
-    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 hover:-translate-y-0.5 active:scale-95";
+  const actionBtn =
+    "border-white/10 bg-white/[0.04] text-[#f6e9dc] hover:border-cyan-400/35 hover:bg-cyan-500/10 hover:-translate-y-0.5 active:scale-95";
 
   return (
-    <SpotlightCard darkMode={darkMode} hoverLift={0} className="px-6 py-4">
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <SpotlightCard darkMode={darkMode} hoverLift={0} className="rounded-[28px] px-6 py-5 md:px-8">
+      <div className="relative z-10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
         {/* LEFT */}
-        <div className="flex items-center gap-3">
-          <div
-            className={`h-2 w-2 rounded-full ${
-              hasData ? "bg-emerald-400" : "bg-slate-500"
-            }`}
-          />
+        <div
+          className="flex items-center gap-4"
+          onPointerMove={handleTitlePointerMove}
+          onPointerLeave={handleTitlePointerLeave}
+        >
+          <motion.div
+            whileHover={{ rotate: 6, scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 320, damping: 18 }}
+            className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 flex items-center justify-center shadow-[0_8px_24px_rgba(240,138,75,0.28)] cursor-pointer shrink-0"
+          >
+            <div className="absolute inset-[2px] rounded-[14px] bg-[#0c0a14]" />
+            <span className="relative z-10 font-display text-2xl font-semibold text-amber-200">
+              D
+            </span>
+          </motion.div>
+
           <div>
-            <p
-              className={`font-display text-sm font-semibold tracking-tight ${
-                darkMode ? "text-slate-100" : "text-slate-900"
-              }`}
+            <h1
+              ref={titleRef}
+              className="font-display text-4xl md:text-6xl font-light text-amber-50 transition-[letter-spacing] duration-150 select-none"
+              style={{
+                fontVariationSettings:
+                  "'wght' calc(300 + var(--mx, .5) * 400), 'opsz' 144",
+                letterSpacing: "calc(-0.02em + var(--mx, .5) * 0.03em)",
+              }}
             >
-              Workspace Controls
-            </p>
-            <p
-              className={`text-xs ${
-                darkMode ? "text-slate-400" : "text-slate-500"
-              }`}
-            >
-              {hasData
-                ? "Live analytics active — edits update all charts"
-                : "Load a dataset to unlock row, column, and export actions"}
-            </p>
+              DashifyAI
+            </h1>
+            <div className="flex items-center gap-2 mt-1.5">
+              <FiActivity className="text-amber-300" />
+              <p className="font-mono text-xs text-slate-300">
+                A film about your data · Realtime analytics studio
+              </p>
+            </div>
           </div>
         </div>
 
         {/* RIGHT */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <div className="hidden md:flex items-center gap-2.5 rounded-2xl border border-amber-300/20 bg-amber-500/10 text-amber-200 px-4 py-2.5">
+            <div className="w-2 h-2 rounded-full bg-amber-300" />
+            <span className="text-xs font-medium">
+              {hasData ? "Reel active" : "Standby"}
+            </span>
+          </div>
+
           <button
             type="button"
             disabled={!hasData}
             onClick={handleAddRow}
-            className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
+            className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
           >
-            <FiPlus size={15} />
-            <span>Add Row</span>
+            <FiPlus />
+            <span>Add row</span>
           </button>
 
           {addingCol ? (
@@ -83,18 +115,14 @@ function Header({
                 value={colName}
                 onChange={(e) => setColName(e.target.value)}
                 placeholder="Column name..."
-                className={`rounded-xl border px-3 py-2 text-sm outline-none w-36 ${
-                  darkMode
-                    ? "border-sky-400/40 bg-[#090d16] text-white placeholder:text-slate-500"
-                    : "border-sky-500 bg-white text-slate-900 placeholder:text-slate-400"
-                }`}
+                className="rounded-xl border border-cyan-400/35 bg-[#0c0a14] text-white px-3 py-2 text-sm outline-none w-36"
               />
               <button
                 type="submit"
-                className="p-2 rounded-xl bg-sky-500 text-white hover:bg-sky-600 transition active:scale-95"
+                className="p-2.5 rounded-xl bg-cyan-500 text-white hover:bg-cyan-600 transition active:scale-95"
                 title="Confirm column"
               >
-                <FiCheck size={15} />
+                <FiCheck size={16} />
               </button>
               <button
                 type="button"
@@ -102,10 +130,10 @@ function Header({
                   setAddingCol(false);
                   setColName("");
                 }}
-                className={`p-2 rounded-xl border transition ${actionBtn}`}
+                className={`p-2.5 rounded-xl border transition ${actionBtn}`}
                 title="Cancel"
               >
-                <FiX size={15} />
+                <FiX size={16} />
               </button>
             </form>
           ) : (
@@ -113,10 +141,10 @@ function Header({
               type="button"
               disabled={!hasData}
               onClick={() => setAddingCol(true)}
-              className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
+              className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
             >
-              <FiGrid size={15} />
-              <span>Add Column</span>
+              <FiGrid />
+              <span>Add column</span>
             </button>
           )}
 
@@ -124,21 +152,25 @@ function Header({
             type="button"
             disabled={!hasData}
             onClick={exportEditedExcel}
-            className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
+            className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
           >
-            <FiFileText size={15} />
+            <FiFileText />
             <span>Export Excel</span>
           </button>
 
-          <button
+          <motion.button
             type="button"
             disabled={!hasData}
+            whileHover={hasData ? { scale: 1.02, y: -1 } : undefined}
+            whileTap={hasData ? { scale: 0.98 } : undefined}
             onClick={downloadPDF}
-            className="flex items-center gap-2 rounded-xl px-4 py-2 bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            className="group/btn relative overflow-hidden rounded-2xl px-5 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white text-sm font-semibold shadow-[0_8px_30px_rgba(240,138,75,0.28)] transition-shadow duration-300 hover:shadow-[0_12px_36px_rgba(240,138,75,0.4)] disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <FiDownload size={15} />
-            <span>Export PDF</span>
-          </button>
+            <div className="relative z-10 flex items-center gap-2">
+              <FiDownload />
+              <span>Export report</span>
+            </div>
+          </motion.button>
         </div>
       </div>
     </SpotlightCard>

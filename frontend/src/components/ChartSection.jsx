@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart,
   Bar,
@@ -20,13 +21,38 @@ import { aggregateChartData, computeTrendline } from "../utils/analytics";
 import SpotlightCard from "./SpotlightCard";
 
 const COLORS = [
-  "#3B82F6",
-  "#06B6D4",
-  "#8B5CF6",
-  "#14B8A6",
-  "#F59E0B",
-  "#EF4444",
+  "#f08a4b",
+  "#ffb26b",
+  "#e05a6d",
+  "#d77aa8",
+  "#f2c879",
+  "#b84f8a",
 ];
+
+function FilmTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-xl border border-amber-300/40 bg-[#0c0a14]/95 backdrop-blur-xl px-3.5 py-2.5 shadow-2xl">
+      {label !== undefined && (
+        <p className="font-mono text-[11px] text-slate-400 mb-1">{label}</p>
+      )}
+      {payload.map((entry, idx) => (
+        <div key={idx} className="flex items-center gap-2 text-sm">
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: entry.color || "#ffb26b" }}
+          />
+          <span className="text-slate-300">{entry.name}:</span>
+          <span className="font-display text-base text-amber-100">
+            {typeof entry.value === "number"
+              ? entry.value.toLocaleString()
+              : entry.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function ChartSection({
   darkMode = true,
@@ -42,20 +68,13 @@ function ChartSection({
   const [aggregation, setAggregation] = useState("sum");
   const [showTrendline, setShowTrendline] = useState(false);
 
-  const activeXKey =
-    allColumns.includes(selectedXKey) ? selectedXKey : xKey;
+  const activeXKey = allColumns.includes(selectedXKey) ? selectedXKey : xKey;
 
   const hasData = Array.isArray(tableData) && tableData.length > 0;
 
   if (!hasData) {
     return (
-      <div
-        className={`mt-10 rounded-[28px] border backdrop-blur-xl p-6 ${
-          darkMode
-            ? "border-white/10 bg-white/[0.03] text-slate-400"
-            : "border-slate-200 bg-white/90 text-slate-600"
-        }`}
-      >
+      <div className="mt-10 rounded-[24px] border border-white/10 bg-black/35 backdrop-blur-xl p-6 text-slate-400">
         No chart data available.
       </div>
     );
@@ -72,12 +91,11 @@ function ChartSection({
       ? computeTrendline(aggregated, yKey)
       : aggregated;
 
-  const selectClass = darkMode
-    ? "rounded-2xl border border-white/10 bg-[#0f172a] text-white px-4 py-2.5 text-sm outline-none transition hover:border-cyan-400/30"
-    : "rounded-2xl border border-slate-300 bg-white text-slate-900 px-4 py-2.5 text-sm outline-none transition hover:border-cyan-500";
+  const selectClass =
+    "rounded-2xl border border-white/10 bg-[#140e1c] text-[#f6e9dc] px-4 py-2.5 text-sm outline-none transition hover:border-amber-300/35";
 
-  const axisStroke = darkMode ? "#94A3B8" : "#475569";
-  const gridStroke = darkMode ? "#334155" : "#E2E8F0";
+  const axisStroke = "#bfae9f";
+  const gridStroke = "rgba(255, 255, 255, 0.08)";
 
   const handlePointClick = (entry) => {
     const val = entry?.[activeXKey] ?? entry?.payload?.[activeXKey];
@@ -89,17 +107,19 @@ function ChartSection({
   return (
     <SpotlightCard
       darkMode={darkMode}
-      hoverLift={-2}
+      hoverLift={0}
       data-chart-capture="true"
       data-chart-title={yKey}
-      className="p-8 mt-10"
+      className="p-6 md:p-8 mt-10"
     >
       {/* HEADER */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
-          <h2 className="text-2xl font-semibold">Smart Dashboard Chart</h2>
-          <p className={`mt-2 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-            {aggregation.toUpperCase()} of {yKey} by {activeXKey} (click a bar/slice to filter)
+          <h3 className="font-display text-2xl font-light text-amber-50">
+            {yKey} by {activeXKey}
+          </h3>
+          <p className="mt-1 text-sm text-slate-400">
+            {aggregation.toUpperCase()} · click a bar or slice to filter
           </p>
         </div>
 
@@ -151,10 +171,8 @@ function ChartSection({
               onClick={() => setShowTrendline((v) => !v)}
               className={`rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
                 showTrendline
-                  ? "border-amber-400/50 bg-amber-500/15 text-amber-400"
-                  : darkMode
-                  ? "border-white/10 bg-white/[0.04] text-slate-300"
-                  : "border-slate-300 bg-slate-100 text-slate-700"
+                  ? "border-amber-300/50 bg-amber-500/15 text-amber-200"
+                  : "border-white/10 bg-white/[0.04] text-slate-300"
               }`}
             >
               {showTrendline ? "Trendline On" : "Trendline"}
@@ -164,106 +182,127 @@ function ChartSection({
       </div>
 
       {/* CHART */}
-      <div
-        className={`rounded-[24px] border p-6 h-[460px] ${
-          darkMode
-            ? "border-white/5 bg-black/10"
-            : "border-slate-200 bg-slate-50/70"
-        }`}
-      >
-        <ResponsiveContainer width="100%" height="100%">
-          {chartType === "bar" ? (
-            <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-              <XAxis dataKey={activeXKey} stroke={axisStroke} />
-              <YAxis stroke={axisStroke} />
-              <Tooltip />
-              <Legend />
-              <Bar
-                dataKey={yKey}
-                fill="#3B82F6"
-                radius={[8, 8, 0, 0]}
-                className="cursor-pointer"
-                onClick={handlePointClick}
-              />
-            </BarChart>
-          ) : chartType === "line" ? (
-            <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-              <XAxis dataKey={activeXKey} stroke={axisStroke} />
-              <YAxis stroke={axisStroke} />
-              <Tooltip />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey={yKey}
-                stroke="#06B6D4"
-                strokeWidth={3}
-              />
-              {showTrendline && (
-                <Line
-                  type="monotone"
-                  dataKey="_trend"
-                  name="Forecast Trend"
-                  stroke="#F59E0B"
-                  strokeDasharray="6 4"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              )}
-            </LineChart>
-          ) : chartType === "area" ? (
-            <ComposedChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-              <XAxis dataKey={activeXKey} stroke={axisStroke} />
-              <YAxis stroke={axisStroke} />
-              <Tooltip />
-              <Legend />
-              <Area
-                type="monotone"
-                dataKey={yKey}
-                stroke="#8B5CF6"
-                fill="#8B5CF6"
-                fillOpacity={0.3}
-              />
-              {showTrendline && (
-                <Line
-                  type="monotone"
-                  dataKey="_trend"
-                  name="Forecast Trend"
-                  stroke="#F59E0B"
-                  strokeDasharray="6 4"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              )}
-            </ComposedChart>
-          ) : (
-            <PieChart>
-              <Pie
-                data={chartData}
-                dataKey={yKey}
-                nameKey={activeXKey}
-                cx="50%"
-                cy="50%"
-                outerRadius={165}
-                innerRadius={75}
-                paddingAngle={3}
-                className="cursor-pointer"
-                onClick={handlePointClick}
-              >
-                {chartData.map((_, index) => (
-                  <Cell
-                    key={index}
-                    fill={COLORS[index % COLORS.length]}
+      <div className="rounded-[20px] border border-white/10 bg-black/25 p-4 md:p-6 h-[440px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={chartType}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="h-full w-full"
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              {chartType === "bar" ? (
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey={activeXKey} stroke={axisStroke} />
+                  <YAxis stroke={axisStroke} />
+                  <Tooltip content={<FilmTooltip />} />
+                  <Legend />
+                  <Bar
+                    dataKey={yKey}
+                    fill="#f08a4b"
+                    radius={[8, 8, 0, 0]}
+                    isAnimationActive
+                    animationDuration={900}
+                    animationEasing="ease-out"
+                    className="cursor-pointer"
+                    onClick={handlePointClick}
                   />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend />
-            </PieChart>
-          )}
-        </ResponsiveContainer>
+                </BarChart>
+              ) : chartType === "line" ? (
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey={activeXKey} stroke={axisStroke} />
+                  <YAxis stroke={axisStroke} />
+                  <Tooltip content={<FilmTooltip />} />
+                  <Legend />
+                  <Line
+                    type="monotone"
+                    dataKey={yKey}
+                    stroke="#ffb26b"
+                    strokeWidth={3}
+                    isAnimationActive
+                    animationDuration={900}
+                    animationEasing="ease-out"
+                  />
+                  {showTrendline && (
+                    <Line
+                      type="monotone"
+                      dataKey="_trend"
+                      name="Forecast Trend"
+                      stroke="#f2c879"
+                      strokeDasharray="6 4"
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive
+                      animationDuration={900}
+                    />
+                  )}
+                </LineChart>
+              ) : chartType === "area" ? (
+                <ComposedChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey={activeXKey} stroke={axisStroke} />
+                  <YAxis stroke={axisStroke} />
+                  <Tooltip content={<FilmTooltip />} />
+                  <Legend />
+                  <Area
+                    type="monotone"
+                    dataKey={yKey}
+                    stroke="#e05a6d"
+                    fill="#e05a6d"
+                    fillOpacity={0.28}
+                    isAnimationActive
+                    animationDuration={900}
+                    animationEasing="ease-out"
+                  />
+                  {showTrendline && (
+                    <Line
+                      type="monotone"
+                      dataKey="_trend"
+                      name="Forecast Trend"
+                      stroke="#f2c879"
+                      strokeDasharray="6 4"
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive
+                      animationDuration={900}
+                    />
+                  )}
+                </ComposedChart>
+              ) : (
+                <PieChart>
+                  <Pie
+                    data={chartData}
+                    dataKey={yKey}
+                    nameKey={activeXKey}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={160}
+                    innerRadius={72}
+                    paddingAngle={3}
+                    isAnimationActive
+                    animationDuration={900}
+                    animationEasing="ease-out"
+                    className="cursor-pointer"
+                    onClick={handlePointClick}
+                  >
+                    {chartData.map((_, index) => (
+                      <Cell
+                        key={index}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<FilmTooltip />} />
+                  <Legend />
+                </PieChart>
+              )}
+            </ResponsiveContainer>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </SpotlightCard>
   );

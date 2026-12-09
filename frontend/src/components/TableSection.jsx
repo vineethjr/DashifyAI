@@ -1,23 +1,29 @@
+import { useRef, useState } from "react";
 import SpotlightCard from "./SpotlightCard";
 
-function TableSection({ darkMode, tableData, handleCellChange }) {
+function TableSection({ darkMode = true, tableData, handleCellChange }) {
+  const [editedKey, setEditedKey] = useState(null);
+  const timerRef = useRef(null);
+
   const hasData = Array.isArray(tableData) && tableData.length > 0;
 
   if (!hasData) {
     return (
-      <div
-        className={`mt-10 rounded-[28px] border backdrop-blur-xl p-6 ${
-          darkMode
-            ? "border-white/10 bg-white/[0.03] text-slate-400"
-            : "border-slate-200 bg-white/90 text-slate-600"
-        }`}
-      >
+      <div className="mt-10 rounded-[24px] border border-white/10 bg-black/35 backdrop-blur-xl p-6 text-slate-400">
         No table data available.
       </div>
     );
   }
 
   const columns = Object.keys(tableData[0]).filter((col) => col !== "_rowId");
+
+  const onEdit = (rowKey, col, value) => {
+    handleCellChange(rowKey, col, value);
+    const key = `${rowKey}:${col}`;
+    setEditedKey(key);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setEditedKey(null), 400);
+  };
 
   return (
     <SpotlightCard
@@ -26,47 +32,29 @@ function TableSection({ darkMode, tableData, handleCellChange }) {
       className="mt-10 overflow-hidden"
     >
       {/* HEADER */}
-      <div
-        className={`relative z-10 px-8 py-6 border-b flex items-center justify-between gap-4 flex-wrap ${
-          darkMode ? "border-white/5" : "border-slate-200"
-        }`}
-      >
+      <div className="relative z-10 px-6 md:px-8 py-6 border-b border-white/10 flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-2xl font-semibold">Interactive Dataset Editor</h2>
-          <p className={`mt-2 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+          <p className="mt-1.5 text-slate-400">
             Edit values in realtime and watch dashboard analytics update instantly.
           </p>
         </div>
 
-        <div
-          className={`flex items-center gap-3 rounded-2xl border px-4 py-2 ${
-            darkMode
-              ? "border-emerald-400/20 bg-emerald-500/10 text-emerald-300"
-              : "border-emerald-300 bg-emerald-50 text-emerald-700"
-          }`}
-        >
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-sm font-medium">Live Sync Enabled</span>
+        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-300/20 bg-amber-500/10 text-amber-200 px-4 py-2">
+          <div className="w-2 h-2 rounded-full bg-amber-300" />
+          <span className="text-xs font-medium">Live sync enabled</span>
         </div>
       </div>
 
       {/* TABLE */}
       <div className="overflow-x-auto max-h-[650px]">
         <table className="w-full">
-          <thead
-            className={`sticky top-0 backdrop-blur-xl z-20 ${
-              darkMode ? "bg-[#0f172a]/95" : "bg-slate-100/95"
-            }`}
-          >
+          <thead className="sticky top-0 backdrop-blur-xl z-20 bg-[#0c0a14]/90">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col}
-                  className={`text-left px-6 py-4 text-sm font-semibold border-b whitespace-nowrap ${
-                    darkMode
-                      ? "text-slate-300 border-white/5"
-                      : "text-slate-700 border-slate-200"
-                  }`}
+                  className="text-left px-6 py-4 text-sm font-semibold border-b border-white/10 text-slate-300 whitespace-nowrap"
                 >
                   {col}
                 </th>
@@ -75,45 +63,36 @@ function TableSection({ darkMode, tableData, handleCellChange }) {
           </thead>
 
           <tbody>
-            {tableData.map((row, rowIndex) => (
-              <tr
-                key={row._rowId ?? rowIndex}
-                className={`border-b transition ${
-                  darkMode
-                    ? `border-white/[0.03] hover:bg-cyan-500/[0.05] ${
-                        rowIndex % 2 === 0 ? "bg-white/[0.01]" : "bg-transparent"
-                      }`
-                    : `border-slate-100 hover:bg-cyan-50/70 ${
-                        rowIndex % 2 === 0 ? "bg-slate-50/50" : "bg-white"
-                      }`
-                }`}
-              >
-                {columns.map((col) => (
-                  <td key={col} className="px-4 py-3 min-w-[160px]">
-                    <input
-                      type="text"
-                      value={row[col] ?? ""}
-                      onChange={(e) =>
-                        handleCellChange(
-                          row._rowId ?? rowIndex,
-                          col,
-                          e.target.value
-                        )
-                      }
-                      className={`
-                        w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200
-                        focus:border-cyan-400/40 focus:shadow-[0_0_0_4px_rgba(6,182,212,0.08)]
-                        ${
-                          darkMode
-                            ? "border-transparent bg-white/[0.03] text-slate-200 hover:bg-white/[0.05] focus:bg-cyan-500/[0.05]"
-                            : "border-slate-200/70 bg-slate-50 text-slate-900 hover:bg-white focus:bg-white"
-                        }
-                      `}
-                    />
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {tableData.map((row, rowIndex) => {
+              const rowKey = row._rowId ?? rowIndex;
+              return (
+                <tr
+                  key={rowKey}
+                  className={`border-b border-white/[0.04] transition-colors hover:bg-amber-500/[0.06] ${
+                    rowIndex % 2 === 0 ? "bg-white/[0.015]" : "bg-transparent"
+                  }`}
+                >
+                  {columns.map((col) => {
+                    const isFlashing = editedKey === `${rowKey}:${col}`;
+                    return (
+                      <td key={col} className="px-4 py-2.5 min-w-[160px]">
+                        <input
+                          type="text"
+                          value={row[col] ?? ""}
+                          onChange={(e) => onEdit(rowKey, col, e.target.value)}
+                          className={`
+                            w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-all duration-200
+                            border-transparent bg-white/[0.03] text-slate-200 hover:bg-white/[0.05]
+                            focus:border-amber-300/45 focus:bg-amber-500/[0.06]
+                            ${isFlashing ? "cell-edited" : ""}
+                          `}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FiMessageSquare, FiSend } from "react-icons/fi";
 import axios from "axios";
@@ -11,6 +11,44 @@ const SUGGESTED_QUESTIONS = [
   "What is the average value?",
   "How many rows and columns are there?",
 ];
+
+function TypewriterAnswer({ text }) {
+  const [shown, setShown] = useState("");
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setShown(text);
+      setDone(true);
+      return;
+    }
+    setShown("");
+    setDone(false);
+    let i = 0;
+    const id = setInterval(() => {
+      i += 1;
+      setShown(text.slice(0, i));
+      if (i >= text.length) {
+        clearInterval(id);
+        setDone(true);
+      }
+    }, 25); // ~40 chars/sec
+    return () => clearInterval(id);
+  }, [text]);
+
+  return (
+    <span>
+      {shown}
+      {!done && (
+        <span
+          aria-hidden="true"
+          className="ml-0.5 inline-block h-4 w-1.5 align-middle bg-amber-300 animate-pulse"
+        />
+      )}
+    </span>
+  );
+}
 
 function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
   const [question, setQuestion] = useState("");
@@ -43,37 +81,27 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
   };
 
   return (
-    <SpotlightCard darkMode={darkMode} hoverLift={-2} className="mt-10 p-8">
+    <SpotlightCard darkMode={darkMode} hoverLift={0} className="mt-10 p-8">
       <div className="relative z-10 flex items-center gap-3 mb-4">
-        <div
-          className={`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl ${
-            darkMode
-              ? "bg-violet-500/10 border-violet-400/20 text-violet-300"
-              : "bg-violet-50 border-violet-200 text-violet-600"
-          }`}
-        >
+        <div className="w-12 h-12 rounded-2xl border bg-violet-500/10 border-violet-400/20 text-violet-300 flex items-center justify-center text-xl">
           <FiMessageSquare />
         </div>
         <div>
           <h2 className="text-2xl font-semibold">Ask Your Data</h2>
-          <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
+          <p className="text-sm text-slate-400">
             Ask natural-language questions about your current dataset view.
           </p>
         </div>
       </div>
 
       {/* SUGGESTED CHIPS */}
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="relative z-10 flex flex-wrap gap-2 mb-5">
         {SUGGESTED_QUESTIONS.map((q) => (
           <button
             key={q}
             type="button"
             onClick={() => askQuestion(q)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition ${
-              darkMode
-                ? "border-white/10 bg-white/[0.04] hover:bg-violet-500/15 text-slate-300"
-                : "border-slate-200 bg-slate-100 hover:bg-violet-50 text-slate-700"
-            }`}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-medium border border-white/10 bg-white/[0.04] hover:bg-amber-500/15 hover:border-amber-300/40 hover:-translate-y-0.5 text-slate-300 transition-all duration-200 cursor-pointer"
           >
             {q}
           </button>
@@ -82,13 +110,7 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
 
       {/* MESSAGES */}
       {messages.length > 0 && (
-        <div
-          className={`mb-5 space-y-3 max-h-64 overflow-y-auto rounded-2xl border p-4 ${
-            darkMode
-              ? "border-white/10 bg-black/20"
-              : "border-slate-200 bg-slate-50"
-          }`}
-        >
+        <div className="relative z-10 mb-5 space-y-3 max-h-64 overflow-y-auto rounded-2xl border border-white/10 bg-black/25 p-4">
           {messages.map((msg, idx) => (
             <div
               key={idx}
@@ -100,12 +122,14 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
                 className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   msg.role === "user"
                     ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
-                    : darkMode
-                    ? "bg-white/[0.07] text-slate-200"
-                    : "bg-white border border-slate-200 text-slate-800"
+                    : "bg-white/[0.07] text-slate-200 border border-white/10"
                 }`}
               >
-                {msg.text}
+                {msg.role === "assistant" ? (
+                  <TypewriterAnswer text={msg.text} />
+                ) : (
+                  msg.text
+                )}
               </div>
             </div>
           ))}
@@ -118,18 +142,14 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
           e.preventDefault();
           askQuestion(question);
         }}
-        className="flex gap-3"
+        className="relative z-10 flex gap-3"
       >
         <input
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask a question (e.g., What is the top performing category?)..."
-          className={`flex-1 rounded-2xl border px-5 py-3.5 text-sm outline-none transition ${
-            darkMode
-              ? "border-white/10 bg-black/20 text-white placeholder:text-slate-500 focus:border-cyan-400/40"
-              : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-cyan-500"
-          }`}
+          className="flex-1 rounded-2xl border border-white/10 bg-black/25 px-5 py-3.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-amber-300/40"
         />
         <motion.button
           type="submit"

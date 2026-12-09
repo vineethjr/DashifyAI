@@ -44,13 +44,14 @@ function InsightsSection({ darkMode = true, insights }) {
         {insights.map((insight, index) => (
           <motion.div
             key={index}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 }}
-            whileHover={{ y: -5 }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
             className={`relative overflow-hidden rounded-[24px] border p-6 ${
               darkMode
-                ? "border-white/10 bg-black/10"
+                ? "border-white/10 bg-black/20"
                 : "border-slate-200 bg-slate-50/80"
             }`}
           >

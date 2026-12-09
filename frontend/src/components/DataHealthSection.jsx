@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import CountUp from "react-countup";
 import { FiShield, FiAlertTriangle, FiCheckCircle, FiTrash2, FiTool } from "react-icons/fi";
 import SpotlightCard from "./SpotlightCard";
 
@@ -50,13 +51,13 @@ function DataHealthSection({
             Health Score
           </p>
           <p className={`text-3xl font-bold ${scoreColor}`}>
-            {health.score}/100
+            <CountUp end={Number(health.score || 0)} duration={1.0} />/100
           </p>
           <div className={`mt-2 h-2 w-full rounded-full overflow-hidden ${darkMode ? "bg-white/10" : "bg-slate-200"}`}>
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${health.score}%` }}
-              transition={{ duration: 0.9, ease: "easeOut" }}
+              transition={{ type: "spring", stiffness: 120, damping: 20 }}
               className={`h-full rounded-full bg-gradient-to-r ${barGradient}`}
             />
           </div>

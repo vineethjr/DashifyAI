@@ -108,16 +108,25 @@ function UploadSection({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={`
-            relative border-2 border-dashed rounded-[28px] p-12 md:p-14 text-center transition-all duration-300
+            relative overflow-hidden border-2 border-dashed rounded-[28px] p-12 md:p-14 text-center transition-all duration-300
             ${
               dragActive
-                ? "border-cyan-400 bg-cyan-500/10 scale-[1.01]"
-                : darkMode
-                ? "border-white/15 bg-white/[0.02] hover:border-cyan-400/30"
-                : "border-slate-300 bg-slate-50/80 hover:border-cyan-500/50"
+                ? "border-amber-300 bg-amber-500/10 shadow-[0_0_40px_rgba(255,178,107,0.2)] scale-[1.01]"
+                : "border-white/15 bg-white/[0.02] hover:border-amber-300/35"
             }
           `}
         >
+          {/* Projector beam conical gradient when dragging */}
+          {dragActive && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "conic-gradient(from 180deg at 50% -10%, transparent 145deg, rgba(255, 208, 160, 0.24) 180deg, transparent 215deg)",
+              }}
+            />
+          )}
           <motion.div
             animate={{ y: [0, -8, 0] }}
             transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
