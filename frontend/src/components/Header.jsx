@@ -11,6 +11,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { motion } from "framer-motion";
+import SpotlightCard from "./SpotlightCard";
 
 function Header({
   darkMode,
@@ -33,32 +34,22 @@ function Header({
     setAddingCol(false);
   };
 
-  const surface = darkMode
-    ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
-    : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]";
-
   const actionBtn = darkMode
-    ? "border-white/10 bg-white/[0.04] text-white hover:border-cyan-400/20 hover:bg-cyan-500/10"
-    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-500/40 hover:bg-cyan-50 hover:text-cyan-900";
+    ? "border-white/10 bg-white/[0.04] text-white hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:-translate-y-0.5 active:scale-95"
+    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-500/50 hover:bg-cyan-50 hover:text-cyan-900 hover:-translate-y-0.5 active:scale-95";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`
-        relative overflow-hidden
-        rounded-[34px]
-        border backdrop-blur-2xl
-        px-8 py-5
-        ${surface}
-      `}
-    >
+    <SpotlightCard darkMode={darkMode} hoverLift={0} className="rounded-[34px] px-8 py-5">
       <div className="absolute top-0 right-0 w-72 h-72 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
 
       <div className="relative z-10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
         {/* LEFT */}
         <div className="flex items-center gap-4">
-          <div className="relative w-16 h-16 rounded-[22px] bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 flex items-center justify-center shadow-[0_10px_30px_rgba(59,130,246,0.35)]">
+          <motion.div
+            whileHover={{ rotate: 6, scale: 1.06 }}
+            transition={{ type: "spring", stiffness: 320, damping: 18 }}
+            className="relative w-16 h-16 rounded-[22px] bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 flex items-center justify-center shadow-[0_10px_30px_rgba(59,130,246,0.35)] cursor-pointer"
+          >
             <div
               className={`absolute inset-[2px] rounded-[20px] ${
                 darkMode ? "bg-[#0f172a]" : "bg-white"
@@ -67,14 +58,14 @@ function Header({
             <span className="relative z-10 text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent">
               D
             </span>
-          </div>
+          </motion.div>
 
           <div>
             <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
               DashifyAI
             </h1>
             <div className="flex items-center gap-2 mt-2">
-              <FiActivity className="text-cyan-400" />
+              <FiActivity className="text-cyan-400 animate-pulse" />
               <p className={`text-sm tracking-wide ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
                 Realtime AI Analytics Platform
               </p>
@@ -99,7 +90,7 @@ function Header({
             type="button"
             disabled={!hasData}
             onClick={handleAddRow}
-            className={`flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed ${actionBtn}`}
+            className={`flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
           >
             <FiPlus />
             <span>Add Row</span>
@@ -121,7 +112,7 @@ function Header({
               />
               <button
                 type="submit"
-                className="p-2.5 rounded-xl bg-cyan-500 text-white hover:bg-cyan-600 transition"
+                className="p-2.5 rounded-xl bg-cyan-500 text-white hover:bg-cyan-600 transition active:scale-95"
                 title="Confirm column"
               >
                 <FiCheck size={16} />
@@ -143,7 +134,7 @@ function Header({
               type="button"
               disabled={!hasData}
               onClick={() => setAddingCol(true)}
-              className={`flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed ${actionBtn}`}
+              className={`flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
             >
               <FiGrid />
               <span>Add Column</span>
@@ -154,7 +145,7 @@ function Header({
             type="button"
             disabled={!hasData}
             onClick={exportEditedExcel}
-            className={`flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${
               darkMode
                 ? "border-white/10 bg-emerald-500/10 hover:bg-emerald-500/20 text-white"
                 : "border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
@@ -164,30 +155,34 @@ function Header({
             <span>Export Excel</span>
           </button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ rotate: 18, scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
             onClick={() => setDarkMode(!darkMode)}
             aria-label="Toggle theme"
-            className={`w-14 h-14 rounded-2xl border backdrop-blur-xl flex items-center justify-center text-xl transition-all duration-300 ${actionBtn}`}
+            className={`w-14 h-14 rounded-2xl border backdrop-blur-xl flex items-center justify-center text-xl transition-colors duration-200 ${actionBtn}`}
           >
             {darkMode ? <FiSun /> : <FiMoon />}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
             disabled={!hasData}
+            whileHover={hasData ? { scale: 1.03, y: -1 } : undefined}
+            whileTap={hasData ? { scale: 0.97 } : undefined}
             onClick={downloadPDF}
-            className="group relative overflow-hidden rounded-2xl px-7 py-4 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white font-semibold shadow-[0_10px_40px_rgba(59,130,246,0.35)] transition-all duration-300 hover:scale-[1.03] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+            className="group/btn relative overflow-hidden rounded-2xl px-7 py-4 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white font-semibold shadow-[0_10px_40px_rgba(59,130,246,0.35)] transition-shadow duration-300 hover:shadow-[0_14px_45px_rgba(6,182,212,0.45)] disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-white/10" />
+            <div className="absolute inset-0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
             <div className="relative z-10 flex items-center gap-3">
               <FiDownload />
               <span>Export Report</span>
             </div>
-          </button>
+          </motion.button>
         </div>
       </div>
-    </motion.div>
+    </SpotlightCard>
   );
 }
 

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { FiMessageSquare, FiSend } from "react-icons/fi";
 import axios from "axios";
 import { answerQuestionLocally } from "../utils/analytics";
+import SpotlightCard from "./SpotlightCard";
 
 const SUGGESTED_QUESTIONS = [
   "Which category performed best?",
@@ -42,16 +43,8 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`mt-10 rounded-[32px] border backdrop-blur-2xl p-8 ${
-        darkMode
-          ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
-          : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
-      }`}
-    >
-      <div className="flex items-center gap-3 mb-4">
+    <SpotlightCard darkMode={darkMode} hoverLift={-2} className="mt-10 p-8">
+      <div className="relative z-10 flex items-center gap-3 mb-4">
         <div
           className={`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl ${
             darkMode
@@ -138,16 +131,18 @@ function AskDataSection({ darkMode = true, summary, apiBaseUrl }) {
               : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-cyan-500"
           }`}
         />
-        <button
+        <motion.button
           type="submit"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.96 }}
           disabled={asking || !question.trim()}
           className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-violet-500 text-white font-medium flex items-center gap-2 disabled:opacity-40 transition hover:opacity-90"
         >
           <FiSend />
           <span>{asking ? "Thinking..." : "Ask"}</span>
-        </button>
+        </motion.button>
       </form>
-    </motion.div>
+    </SpotlightCard>
   );
 }
 

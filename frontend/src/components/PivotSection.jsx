@@ -1,29 +1,20 @@
 import React from "react";
+import SpotlightCard from "./SpotlightCard";
 
 function PivotSection({ darkMode = true, pivotData, groupBy, numericKeys }) {
   if (!Array.isArray(pivotData) || pivotData.length === 0) {
     return (
-      <div
-        className={`mt-10 rounded-[28px] border backdrop-blur-xl p-6 ${
-          darkMode
-            ? "border-white/10 bg-white/[0.03] text-slate-400"
-            : "border-slate-200 bg-white/90 text-slate-600"
-        }`}
-      >
-        Pivot-style analytics are not available for this dataset.
-      </div>
+      <SpotlightCard darkMode={darkMode} hoverLift={0} className="mt-10 p-6">
+        <span className={darkMode ? "text-slate-400" : "text-slate-600"}>
+          Pivot-style analytics are not available for this dataset.
+        </span>
+      </SpotlightCard>
     );
   }
 
   return (
-    <div
-      className={`mt-10 rounded-[32px] border backdrop-blur-2xl p-8 ${
-        darkMode
-          ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
-          : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
-      }`}
-    >
-      <h2 className="text-2xl font-semibold mb-6">
+    <SpotlightCard darkMode={darkMode} hoverLift={-2} className="mt-10 p-8">
+      <h2 className="relative z-10 text-2xl font-semibold mb-6">
         Pivot Summary by {groupBy}
       </h2>
 
@@ -121,7 +112,7 @@ function PivotSection({ darkMode = true, pivotData, groupBy, numericKeys }) {
           </tbody>
         </table>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }
 

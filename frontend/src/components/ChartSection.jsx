@@ -16,8 +16,8 @@ import {
   ResponsiveContainer,
   Area,
 } from "recharts";
-import { motion } from "framer-motion";
 import { aggregateChartData, computeTrendline } from "../utils/analytics";
+import SpotlightCard from "./SpotlightCard";
 
 const COLORS = [
   "#3B82F6",
@@ -87,23 +87,15 @@ function ChartSection({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+    <SpotlightCard
+      darkMode={darkMode}
+      hoverLift={-2}
       data-chart-capture="true"
       data-chart-title={yKey}
-      className={`
-        relative overflow-hidden rounded-[32px] border backdrop-blur-2xl p-8 mt-10
-        ${
-          darkMode
-            ? "border-white/10 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)]"
-            : "border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
-        }
-      `}
+      className="p-8 mt-10"
     >
       {/* HEADER */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <h2 className="text-2xl font-semibold">Smart Dashboard Chart</h2>
           <p className={`mt-2 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
@@ -273,7 +265,7 @@ function ChartSection({
           )}
         </ResponsiveContainer>
       </div>
-    </motion.div>
+    </SpotlightCard>
   );
 }
 

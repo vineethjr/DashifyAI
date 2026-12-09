@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import SpotlightCard from "./SpotlightCard";
 
 function TableSection({ darkMode, tableData, handleCellChange }) {
   const hasData = Array.isArray(tableData) && tableData.length > 0;
@@ -20,23 +20,14 @@ function TableSection({ darkMode, tableData, handleCellChange }) {
   const columns = Object.keys(tableData[0]).filter((col) => col !== "_rowId");
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`
-        mt-10 rounded-[32px] border backdrop-blur-2xl overflow-hidden
-        transition-all duration-300
-        ${
-          darkMode
-            ? "border-white/10 hover:border-cyan-400/20 bg-white/[0.03] text-white shadow-[0_10px_50px_rgba(0,0,0,0.25)] hover:shadow-[0_20px_70px_rgba(0,0,0,0.35)]"
-            : "border-slate-200/80 hover:border-cyan-500/40 bg-white/95 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)] hover:shadow-[0_16px_40px_rgba(15,23,42,0.09)]"
-        }
-      `}
+    <SpotlightCard
+      darkMode={darkMode}
+      hoverLift={0}
+      className="mt-10 overflow-hidden"
     >
       {/* HEADER */}
       <div
-        className={`px-8 py-6 border-b flex items-center justify-between gap-4 flex-wrap ${
+        className={`relative z-10 px-8 py-6 border-b flex items-center justify-between gap-4 flex-wrap ${
           darkMode ? "border-white/5" : "border-slate-200"
         }`}
       >
@@ -126,7 +117,7 @@ function TableSection({ darkMode, tableData, handleCellChange }) {
           </tbody>
         </table>
       </div>
-    </motion.div>
+    </SpotlightCard>
   );
 }
 
