@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import {
   FiTrendingUp,
   FiAlertCircle,
@@ -6,82 +5,59 @@ import {
   FiBarChart2,
 } from "react-icons/fi";
 import SpotlightCard from "./SpotlightCard";
+import { EmptyStateIllustration } from "./MotionPrimitives";
 
-function InsightsSection({ darkMode = true, insights }) {
+function InsightsSection({ insights }) {
   const hasInsights = Array.isArray(insights) && insights.length > 0;
 
   if (!hasInsights) {
     return (
-      <div
-        className={`mt-10 rounded-[28px] border backdrop-blur-xl p-6 ${
-          darkMode
-            ? "border-white/10 bg-white/[0.03] text-slate-400"
-            : "border-slate-200 bg-white/90 text-slate-600"
-        }`}
-      >
-        No AI insights available.
-      </div>
+      <SpotlightCard hoverLift={0} className="p-8 text-center">
+        <EmptyStateIllustration className="mx-auto w-20 h-20 text-muted" />
+        <p className="mt-3 text-sm font-medium text-fg">
+          No automated insights yet
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          Load a dataset with numeric and categorical columns to generate observations.
+        </p>
+      </SpotlightCard>
     );
   }
 
-  const icons = [
-    <FiTrendingUp />,
-    <FiActivity />,
-    <FiBarChart2 />,
-    <FiAlertCircle />,
-  ];
+  const icons = [FiTrendingUp, FiActivity, FiBarChart2, FiAlertCircle];
 
   return (
-    <SpotlightCard darkMode={darkMode} hoverLift={-2} className="mt-10 p-8">
-      <div className="relative z-10 mb-8">
-        <h2 className="text-2xl font-semibold tracking-tight">AI Insights</h2>
-        <p className={`mt-2 ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-          Intelligent observations generated from your uploaded dataset.
+    <SpotlightCard hoverLift={0} className="p-6">
+      <div className="relative z-10 mb-5">
+        <h3 className="text-base font-semibold text-fg">AI insights</h3>
+        <p className="mt-0.5 text-xs text-muted">
+          Key observations extracted from your active dataset
         </p>
       </div>
 
-      <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {insights.map((insight, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4 }}
-            className={`relative overflow-hidden rounded-[24px] border p-6 ${
-              darkMode
-                ? "border-white/10 bg-black/20"
-                : "border-slate-200 bg-slate-50/80"
-            }`}
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
-
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-5">
-                <div
-                  className={`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl ${
-                    darkMode
-                      ? "bg-cyan-500/10 border-cyan-400/20 text-cyan-300"
-                      : "bg-cyan-50 border-cyan-200 text-cyan-600"
-                  }`}
-                >
-                  {icons[index % icons.length]}
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {insights.map((insight, index) => {
+          const Icon = icons[index % icons.length];
+          return (
+            <div
+              key={index}
+              className="rounded-xl border border-border bg-surface-2/60 p-4 transition-colors hover:border-accent/40"
+            >
+              <div className="flex items-center gap-3 mb-2.5">
+                <div className="flex size-8 items-center justify-center rounded-lg border border-border bg-surface text-accent">
+                  <Icon size={15} />
                 </div>
-                <h3 className="text-lg font-medium flex items-center gap-2">
-                  <span className={`font-mono text-xs ${darkMode ? "text-cyan-400" : "text-cyan-600"}`}>
-                    0{index + 1}
-                  </span>
-                  <span>Observation</span>
-                </h3>
+                <span className="font-mono text-xs font-medium text-muted">
+                  Observation 0{index + 1}
+                </span>
               </div>
 
-              <p className={`leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
+              <p className="text-sm leading-relaxed text-fg">
                 {String(insight)}
               </p>
             </div>
-          </motion.div>
-        ))}
+          );
+        })}
       </div>
     </SpotlightCard>
   );

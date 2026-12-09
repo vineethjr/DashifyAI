@@ -1,21 +1,37 @@
 import { useRef, useState } from "react";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import SpotlightCard from "./SpotlightCard";
+import { EmptyStateIllustration } from "./MotionPrimitives";
 
-function TableSection({ darkMode = true, tableData, handleCellChange }) {
+const PAGE_SIZE = 50;
+
+function TableSection({ tableData, handleCellChange }) {
   const [editedKey, setEditedKey] = useState(null);
+  const [page, setPage] = useState(0);
   const timerRef = useRef(null);
 
   const hasData = Array.isArray(tableData) && tableData.length > 0;
 
   if (!hasData) {
     return (
-      <div className="mt-10 rounded-[24px] border border-white/10 bg-black/35 backdrop-blur-xl p-6 text-slate-400">
-        No table data available.
-      </div>
+      <SpotlightCard hoverLift={0} className="p-8 text-center">
+        <EmptyStateIllustration className="mx-auto w-20 h-20 text-muted" />
+        <p className="mt-3 text-sm font-medium text-fg">No table rows</p>
+        <p className="mt-1 text-xs text-muted">
+          Upload a dataset or clear your search filter to inspect rows.
+        </p>
+      </SpotlightCard>
     );
   }
 
   const columns = Object.keys(tableData[0]).filter((col) => col !== "_rowId");
+  const isPaginated = tableData.length > 200;
+  const totalPages = isPaginated ? Math.ceil(tableData.length / PAGE_SIZE) : 1;
+  const safePage = Math.min(page, totalPages - 1);
+  const startIdx = isPaginated ? safePage * PAGE_SIZE : 0;
+  const visibleRows = isPaginated
+    ? tableData.slice(startIdx, startIdx + PAGE_SIZE)
+    : tableData;
 
   const onEdit = (rowKey, col, value) => {
     handleCellChange(rowKey, col, value);
@@ -26,35 +42,61 @@ function TableSection({ darkMode = true, tableData, handleCellChange }) {
   };
 
   return (
-    <SpotlightCard
-      darkMode={darkMode}
-      hoverLift={0}
-      className="mt-10 overflow-hidden"
-    >
-      {/* HEADER */}
-      <div className="relative z-10 px-6 md:px-8 py-6 border-b border-white/10 flex items-center justify-between gap-4 flex-wrap">
+    <SpotlightCard hoverLift={0} className="overflow-hidden">
+      <div className="relative z-10 px-6 py-4 border-b border-border flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="text-2xl font-semibold">Interactive Dataset Editor</h2>
-          <p className="mt-1.5 text-slate-400">
-            Edit values in realtime and watch dashboard analytics update instantly.
+          <h3 className="text-base font-semibold text-fg">
+            Dataset editor
+          </h3>
+          <p className="mt-0.5 text-xs text-muted">
+            Click any cell to edit inline — charts and KPIs update immediately
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-300/20 bg-amber-500/10 text-amber-200 px-4 py-2">
-          <div className="w-2 h-2 rounded-full bg-amber-300" />
-          <span className="text-xs font-medium">Live sync enabled</span>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-xs tabular-nums text-muted">
+            {tableData.length.toLocaleString()} rows
+          </span>
+          {isPaginated && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage === 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                aria-label="Previous page"
+                className="flex size-7 items-center justify-center rounded-lg border border-border bg-surface-2 text-fg disabled:opacity-40 cursor-pointer"
+              >
+                <FiChevronLeft size={14} />
+              </button>
+              <span className="font-mono text-xs tabular-nums text-muted px-1">
+                {safePage + 1}/{totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages - 1}
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                aria-label="Next page"
+                className="flex size-7 items-center justify-center rounded-lg border border-border bg-surface-2 text-fg disabled:opacity-40 cursor-pointer"
+              >
+                <FiChevronRight size={14} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* TABLE */}
-      <div className="overflow-x-auto max-h-[650px]">
-        <table className="w-full">
-          <thead className="sticky top-0 backdrop-blur-xl z-20 bg-[#0c0a14]/90">
+      <div className="overflow-x-auto max-h-[560px]">
+        <table className="w-full border-collapse">
+          <thead className="sticky top-0 z-20 bg-surface/95 backdrop-blur-md border-b border-border">
             <tr>
-              {columns.map((col) => (
+              {columns.map((col, colIdx) => (
                 <th
                   key={col}
-                  className="text-left px-6 py-4 text-sm font-semibold border-b border-white/10 text-slate-300 whitespace-nowrap"
+                  className={`text-left px-4 py-3 text-xs font-semibold text-muted whitespace-nowrap ${
+                    colIdx === 0
+                      ? "sticky left-0 z-30 bg-surface/95 backdrop-blur-md border-r border-border"
+                      : ""
+                  }`}
                 >
                   {col}
                 </th>
@@ -62,28 +104,33 @@ function TableSection({ darkMode = true, tableData, handleCellChange }) {
             </tr>
           </thead>
 
-          <tbody>
-            {tableData.map((row, rowIndex) => {
-              const rowKey = row._rowId ?? rowIndex;
+          <tbody className="divide-y divide-border">
+            {visibleRows.map((row, idx) => {
+              const absoluteIdx = startIdx + idx;
+              const rowKey = row._rowId ?? absoluteIdx;
               return (
                 <tr
                   key={rowKey}
-                  className={`border-b border-white/[0.04] transition-colors hover:bg-amber-500/[0.06] ${
-                    rowIndex % 2 === 0 ? "bg-white/[0.015]" : "bg-transparent"
-                  }`}
+                  className="transition-colors hover:bg-surface-2/60"
                 >
-                  {columns.map((col) => {
+                  {columns.map((col, colIdx) => {
                     const isFlashing = editedKey === `${rowKey}:${col}`;
                     return (
-                      <td key={col} className="px-4 py-2.5 min-w-[160px]">
+                      <td
+                        key={col}
+                        className={`px-3 py-2 min-w-[150px] ${
+                          colIdx === 0
+                            ? "sticky left-0 z-10 bg-surface border-r border-border"
+                            : ""
+                        }`}
+                      >
                         <input
                           type="text"
                           value={row[col] ?? ""}
                           onChange={(e) => onEdit(rowKey, col, e.target.value)}
                           className={`
-                            w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-all duration-200
-                            border-transparent bg-white/[0.03] text-slate-200 hover:bg-white/[0.05]
-                            focus:border-amber-300/45 focus:bg-amber-500/[0.06]
+                            w-full rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 font-mono text-xs tabular-nums text-fg outline-none transition-colors
+                            hover:bg-surface-2 focus:border-accent focus:bg-surface
                             ${isFlashing ? "cell-edited" : ""}
                           `}
                         />

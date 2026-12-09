@@ -1,39 +1,54 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
+  FiSun,
+  FiMoon,
+  FiMonitor,
   FiDownload,
-  FiActivity,
+  FiChevronDown,
+  FiMenu,
+  FiX,
+  FiFileText,
   FiPlus,
   FiGrid,
-  FiFileText,
   FiCheck,
-  FiX,
 } from "react-icons/fi";
-import { motion } from "framer-motion";
-import SpotlightCard from "./SpotlightCard";
+import { ACCENTS, useTheme } from "./ThemeProvider";
+import { ScrollProgress, Tooltip, useScrollSpy } from "./MotionPrimitives";
 
 function Header({
-  darkMode = true,
   downloadPDF,
   handleAddRow,
   handleAddColumn,
   exportEditedExcel,
   hasData,
 }) {
+  const { themeMode, accent, setAccent, cycleTheme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [accentOpen, setAccentOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [addingCol, setAddingCol] = useState(false);
   const [colName, setColName] = useState("");
-  const titleRef = useRef(null);
 
-  const handleTitlePointerMove = (e) => {
-    const el = titleRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const mx = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
-    el.style.setProperty("--mx", mx.toFixed(3));
-  };
+  const navIds = hasData
+    ? ["hero", "how-it-works", "workspace", "dash-overview"]
+    : ["hero", "how-it-works", "workspace"];
+  const activeNav = useScrollSpy(navIds);
 
-  const handleTitlePointerLeave = () => {
-    titleRef.current?.style.setProperty("--mx", "0.5");
-  };
+  const navLinks = [
+    { id: "hero", label: "Product" },
+    { id: "how-it-works", label: "How it works" },
+    { id: "workspace", label: "Workspace" },
+    ...(hasData ? [{ id: "dash-overview", label: "Dashboard" }] : []),
+  ];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const submitColumn = (e) => {
     e.preventDefault();
@@ -44,136 +59,307 @@ function Header({
     setAddingCol(false);
   };
 
-  const actionBtn =
-    "border-white/10 bg-white/[0.04] text-[#f6e9dc] hover:border-cyan-400/35 hover:bg-cyan-500/10 hover:-translate-y-0.5 active:scale-95";
+  const ThemeIcon =
+    themeMode === "light" ? FiSun : themeMode === "dark" ? FiMoon : FiMonitor;
 
   return (
-    <SpotlightCard darkMode={darkMode} hoverLift={0} className="rounded-[28px] px-6 py-5 md:px-8">
-      <div className="relative z-10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
-        {/* LEFT */}
-        <div
-          className="flex items-center gap-4"
-          onPointerMove={handleTitlePointerMove}
-          onPointerLeave={handleTitlePointerLeave}
-        >
-          <motion.div
-            whileHover={{ rotate: 6, scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 320, damping: 18 }}
-            className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 flex items-center justify-center shadow-[0_8px_24px_rgba(240,138,75,0.28)] cursor-pointer shrink-0"
-          >
-            <div className="absolute inset-[2px] rounded-[14px] bg-[#0c0a14]" />
-            <span className="relative z-10 font-display text-2xl font-semibold text-amber-200">
-              D
-            </span>
-          </motion.div>
-
-          <div>
-            <h1
-              ref={titleRef}
-              className="font-display text-4xl md:text-6xl font-light text-amber-50 transition-[letter-spacing] duration-150 select-none"
-              style={{
-                fontVariationSettings:
-                  "'wght' calc(300 + var(--mx, .5) * 400), 'opsz' 144",
-                letterSpacing: "calc(-0.02em + var(--mx, .5) * 0.03em)",
-              }}
-            >
-              DashifyAI
-            </h1>
-            <div className="flex items-center gap-2 mt-1.5">
-              <FiActivity className="text-amber-300" />
-              <p className="font-mono text-xs text-slate-300">
-                A film about your data · Realtime analytics studio
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5">
-          <div className="hidden md:flex items-center gap-2.5 rounded-2xl border border-amber-300/20 bg-amber-500/10 text-amber-200 px-4 py-2.5">
-            <div className="w-2 h-2 rounded-full bg-amber-300" />
-            <span className="text-xs font-medium">
-              {hasData ? "Reel active" : "Standby"}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            disabled={!hasData}
-            onClick={handleAddRow}
-            className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
-          >
-            <FiPlus />
-            <span>Add row</span>
-          </button>
-
-          {addingCol ? (
-            <form onSubmit={submitColumn} className="flex items-center gap-1.5">
-              <input
-                type="text"
-                autoFocus
-                value={colName}
-                onChange={(e) => setColName(e.target.value)}
-                placeholder="Column name..."
-                className="rounded-xl border border-cyan-400/35 bg-[#0c0a14] text-white px-3 py-2 text-sm outline-none w-36"
+    <header
+      className={`export-hide sticky top-0 z-40 h-16 transition-colors duration-200 ${
+        scrolled
+          ? "bg-surface/95 backdrop-blur-md border-b border-border shadow-xs"
+          : "bg-bg/70 backdrop-blur-md border-b border-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <a href="#hero" className="flex items-center gap-2.5 group">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-accent text-white shadow-xs transition-transform duration-200 group-hover:scale-105">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M5 18V11m5 7V6m5 12v-5m4 5V9"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
               />
-              <button
-                type="submit"
-                className="p-2.5 rounded-xl bg-cyan-500 text-white hover:bg-cyan-600 transition active:scale-95"
-                title="Confirm column"
+            </svg>
+          </div>
+          <span className="text-[15px] font-semibold tracking-tight text-fg">
+            DashifyAI
+          </span>
+        </a>
+
+        {/* Desktop Nav Links with scrollspy */}
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+          {navLinks.map((item) => {
+            const isActive = activeNav === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`relative px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive ? "text-fg" : "text-muted hover:text-fg"
+                }`}
               >
-                <FiCheck size={16} />
-              </button>
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="absolute inset-x-2 -bottom-0.5 h-0.5 bg-accent rounded-full"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
+          {/* Quick Edit Controls when data loaded */}
+          {hasData && (
+            <div className="hidden lg:flex items-center gap-1.5 mr-1">
+              <Tooltip label="Add row">
+                <button
+                  type="button"
+                  onClick={handleAddRow}
+                  aria-label="Add row"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-fg transition hover:border-accent/40 hover:bg-surface-2 cursor-pointer"
+                >
+                  <FiPlus size={14} />
+                  <span>Row</span>
+                </button>
+              </Tooltip>
+
+              {addingCol ? (
+                <form onSubmit={submitColumn} className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    autoFocus
+                    value={colName}
+                    onChange={(e) => setColName(e.target.value)}
+                    placeholder="Column..."
+                    className="h-9 w-28 rounded-lg border border-accent bg-surface px-2.5 text-xs text-fg outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Confirm column"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white"
+                  >
+                    <FiCheck size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Cancel column"
+                    onClick={() => {
+                      setAddingCol(false);
+                      setColName("");
+                    }}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted"
+                  >
+                    <FiX size={14} />
+                  </button>
+                </form>
+              ) : (
+                <Tooltip label="Add column">
+                  <button
+                    type="button"
+                    onClick={() => setAddingCol(true)}
+                    aria-label="Add column"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-fg transition hover:border-accent/40 hover:bg-surface-2 cursor-pointer"
+                  >
+                    <FiGrid size={14} />
+                    <span>Col</span>
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
+
+          {/* Accent Picker */}
+          <div className="relative">
+            <Tooltip label={`Accent: ${ACCENTS[accent]?.label}`}>
               <button
                 type="button"
                 onClick={() => {
-                  setAddingCol(false);
-                  setColName("");
+                  setAccentOpen((v) => !v);
+                  setExportOpen(false);
                 }}
-                className={`p-2.5 rounded-xl border transition ${actionBtn}`}
-                title="Cancel"
+                aria-label="Choose accent color"
+                aria-expanded={accentOpen}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface transition hover:border-accent/40 cursor-pointer"
               >
-                <FiX size={16} />
+                <span
+                  className="size-3.5 rounded-full"
+                  style={{ backgroundColor: "var(--accent)" }}
+                />
               </button>
-            </form>
-          ) : (
+            </Tooltip>
+
+            <AnimatePresence>
+              {accentOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 mt-2 w-40 rounded-xl border border-border bg-surface p-1.5 shadow-xl z-50"
+                >
+                  {Object.entries(ACCENTS).map(([key, val]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        setAccent(key);
+                        setAccentOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                        accent === key
+                          ? "bg-surface-2 text-fg"
+                          : "text-muted hover:bg-surface-2 hover:text-fg"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="size-3 rounded-full"
+                          style={{ backgroundColor: val.light }}
+                        />
+                        {val.label}
+                      </span>
+                      {accent === key && <FiCheck size={12} className="text-accent" />}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Theme Toggle */}
+          <Tooltip label={`Theme: ${themeMode} (click to cycle)`}>
+            <button
+              type="button"
+              onClick={(e) => cycleTheme(e)}
+              aria-label={`Switch theme (current: ${themeMode})`}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-fg transition hover:border-accent/40 hover:bg-surface-2 cursor-pointer"
+            >
+              <ThemeIcon size={15} />
+            </button>
+          </Tooltip>
+
+          {/* Export Menu */}
+          <div className="relative hidden sm:block">
             <button
               type="button"
               disabled={!hasData}
-              onClick={() => setAddingCol(true)}
-              className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
+              onClick={() => {
+                setExportOpen((v) => !v);
+                setAccentOpen(false);
+              }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-medium text-white shadow-xs transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              <FiGrid />
-              <span>Add column</span>
+              <FiDownload size={14} />
+              <span>Export</span>
+              <FiChevronDown size={13} />
             </button>
-          )}
 
+            <AnimatePresence>
+              {exportOpen && hasData && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 mt-2 w-44 rounded-xl border border-border bg-surface p-1.5 shadow-xl z-50"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExportOpen(false);
+                      downloadPDF();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-fg hover:bg-surface-2 cursor-pointer"
+                  >
+                    <FiDownload size={13} className="text-accent" />
+                    Export PDF report
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExportOpen(false);
+                      exportEditedExcel();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-fg hover:bg-surface-2 cursor-pointer"
+                  >
+                    <FiFileText size={13} className="text-accent" />
+                    Export Excel (.xlsx)
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Mobile Hamburger */}
           <button
             type="button"
-            disabled={!hasData}
-            onClick={exportEditedExcel}
-            className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${actionBtn}`}
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-fg"
           >
-            <FiFileText />
-            <span>Export Excel</span>
+            {mobileOpen ? <FiX size={16} /> : <FiMenu size={16} />}
           </button>
-
-          <motion.button
-            type="button"
-            disabled={!hasData}
-            whileHover={hasData ? { scale: 1.02, y: -1 } : undefined}
-            whileTap={hasData ? { scale: 0.98 } : undefined}
-            onClick={downloadPDF}
-            className="group/btn relative overflow-hidden rounded-2xl px-5 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white text-sm font-semibold shadow-[0_8px_30px_rgba(240,138,75,0.28)] transition-shadow duration-300 hover:shadow-[0_12px_36px_rgba(240,138,75,0.4)] disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <div className="relative z-10 flex items-center gap-2">
-              <FiDownload />
-              <span>Export report</span>
-            </div>
-          </motion.button>
         </div>
       </div>
-    </SpotlightCard>
+
+      {/* Mobile Menu Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="md:hidden border-b border-border bg-surface px-4 py-4 space-y-2 shadow-lg"
+          >
+            {navLinks.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-surface-2"
+              >
+                {item.label}
+              </a>
+            ))}
+            {hasData && (
+              <div className="pt-2 border-t border-border flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    downloadPDF();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white"
+                >
+                  <FiDownload size={13} /> Export PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    exportEditedExcel();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs font-medium text-fg"
+                >
+                  <FiFileText size={13} /> Export Excel
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <ScrollProgress />
+    </header>
   );
 }
 

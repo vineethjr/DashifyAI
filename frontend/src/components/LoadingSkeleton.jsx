@@ -1,47 +1,40 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-
-function LoadingSkeleton({ darkMode = true }) {
-  const [count, setCount] = useState(3);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setCount(2), 450);
-    const t2 = setTimeout(() => setCount(1), 900);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, []);
-
+function LoadingSkeleton() {
   return (
     <div
       aria-live="polite"
-      aria-label="Loading dataset"
-      className="my-12 flex flex-col items-center justify-center py-16"
+      aria-label="Loading analytics dashboard"
+      className="space-y-6 mt-8 animate-pulse"
     >
-      <div className="relative flex h-44 w-44 items-center justify-center rounded-full border border-amber-200/30 bg-black/45 backdrop-blur-xl">
-        {/* Concentric film leader rings */}
-        <div className="absolute inset-3 rounded-full border border-amber-200/20" />
-        <div className="absolute inset-x-0 top-1/2 h-px bg-amber-200/20" />
-        <div className="absolute inset-y-0 left-1/2 w-px bg-amber-200/20" />
-
-        <AnimatePresence mode="wait">
-          <motion.span
-            key={count}
-            initial={{ opacity: 0, scale: 1.25 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.22 }}
-            className="font-display text-6xl font-light text-amber-100 tabular-nums"
+      {/* KPI Shimmer Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="rounded-2xl border border-border bg-surface p-5 space-y-4"
           >
-            {count}
-          </motion.span>
-        </AnimatePresence>
+            <div className="h-3 w-24 rounded bg-surface-2" />
+            <div className="h-8 w-36 rounded bg-surface-2" />
+            <div className="h-6 w-full rounded bg-surface-2" />
+          </div>
+        ))}
       </div>
 
-      <p className="mt-5 font-mono text-xs text-slate-300">
-        Threading reel &amp; computing frames...
-      </p>
+      {/* Chart Shimmer */}
+      <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
+        <div className="flex justify-between">
+          <div className="h-5 w-48 rounded bg-surface-2" />
+          <div className="h-8 w-40 rounded-lg bg-surface-2" />
+        </div>
+        <div className="h-72 w-full rounded-xl bg-surface-2" />
+      </div>
+
+      {/* Table Shimmer */}
+      <div className="rounded-2xl border border-border bg-surface p-6 space-y-3">
+        <div className="h-5 w-40 rounded bg-surface-2 mb-4" />
+        {[0, 1, 2, 3].map((r) => (
+          <div key={r} className="h-10 w-full rounded-lg bg-surface-2" />
+        ))}
+      </div>
     </div>
   );
 }

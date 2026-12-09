@@ -1,63 +1,49 @@
 import React from "react";
 import SpotlightCard from "./SpotlightCard";
+import { EmptyStateIllustration } from "./MotionPrimitives";
 
-function PivotSection({ darkMode = true, pivotData, groupBy, numericKeys }) {
+function PivotSection({ pivotData, groupBy, numericKeys }) {
   if (!Array.isArray(pivotData) || pivotData.length === 0) {
     return (
-      <SpotlightCard darkMode={darkMode} hoverLift={0} className="mt-10 p-6">
-        <span className={darkMode ? "text-slate-400" : "text-slate-600"}>
-          Pivot-style analytics are not available for this dataset.
-        </span>
+      <SpotlightCard hoverLift={0} className="p-8 text-center">
+        <EmptyStateIllustration className="mx-auto w-20 h-20 text-muted" />
+        <p className="mt-3 text-sm font-medium text-fg">
+          No pivot summary available
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          Pivot analytics require at least one categorical and one numeric column.
+        </p>
       </SpotlightCard>
     );
   }
 
   return (
-    <SpotlightCard darkMode={darkMode} hoverLift={-2} className="mt-10 p-8">
-      <h2 className="relative z-10 text-2xl font-semibold mb-6">
-        Pivot Summary by {groupBy}
-      </h2>
+    <SpotlightCard hoverLift={0} className="p-6">
+      <div className="relative z-10 mb-5">
+        <h3 className="text-base font-semibold text-fg">
+          Pivot summary by {groupBy}
+        </h3>
+        <p className="mt-0.5 text-xs text-muted">
+          Aggregated totals and averages grouped by {groupBy}
+        </p>
+      </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse">
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="min-w-full border-collapse text-sm">
           <thead>
-            <tr>
-              <th
-                className={`border p-3 text-left text-sm font-semibold ${
-                  darkMode
-                    ? "border-white/10 bg-[#0f172a] text-slate-200"
-                    : "border-slate-200 bg-slate-100 text-slate-700"
-                }`}
-              >
+            <tr className="bg-surface-2 border-b border-border">
+              <th className="px-4 py-3 text-left text-xs font-semibold text-muted">
                 {groupBy}
               </th>
-              <th
-                className={`border p-3 text-left text-sm font-semibold ${
-                  darkMode
-                    ? "border-white/10 bg-[#0f172a] text-slate-200"
-                    : "border-slate-200 bg-slate-100 text-slate-700"
-                }`}
-              >
+              <th className="px-4 py-3 text-left text-xs font-semibold text-muted">
                 Rows
               </th>
               {numericKeys.map((numericKey) => (
                 <React.Fragment key={numericKey}>
-                  <th
-                    className={`border p-3 text-left text-sm font-semibold ${
-                      darkMode
-                        ? "border-white/10 bg-[#0f172a] text-slate-200"
-                        : "border-slate-200 bg-slate-100 text-slate-700"
-                    }`}
-                  >
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted">
                     {numericKey} Total
                   </th>
-                  <th
-                    className={`border p-3 text-left text-sm font-semibold ${
-                      darkMode
-                        ? "border-white/10 bg-[#0f172a] text-slate-200"
-                        : "border-slate-200 bg-slate-100 text-slate-700"
-                    }`}
-                  >
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted">
                     {numericKey} Avg
                   </th>
                 </React.Fragment>
@@ -65,45 +51,25 @@ function PivotSection({ darkMode = true, pivotData, groupBy, numericKeys }) {
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-border">
             {pivotData.map((row, index) => (
               <tr
                 key={row.group ?? index}
-                className={
-                  darkMode
-                    ? "hover:bg-white/[0.03]"
-                    : "hover:bg-slate-50"
-                }
+                className="transition-colors hover:bg-surface-2/60"
               >
-                <td
-                  className={`border p-3 font-medium ${
-                    darkMode ? "border-white/10" : "border-slate-200"
-                  }`}
-                >
+                <td className="px-4 py-3 font-medium text-fg">
                   {row.group}
                 </td>
-                <td
-                  className={`border p-3 ${
-                    darkMode ? "border-white/10" : "border-slate-200"
-                  }`}
-                >
+                <td className="px-4 py-3 font-mono text-xs tabular-nums text-muted">
                   {row.count}
                 </td>
                 {numericKeys.map((numericKey) => (
                   <React.Fragment key={`${row.group}-${numericKey}`}>
-                    <td
-                      className={`border p-3 ${
-                        darkMode ? "border-white/10" : "border-slate-200"
-                      }`}
-                    >
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums text-fg">
                       {Number(row.totals?.[numericKey] ?? 0).toLocaleString()}
                     </td>
-                    <td
-                      className={`border p-3 ${
-                        darkMode ? "border-white/10" : "border-slate-200"
-                      }`}
-                    >
-                      {row.averages?.[numericKey] ?? 0}
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums text-muted">
+                      {Number(row.averages?.[numericKey] ?? 0).toFixed(2)}
                     </td>
                   </React.Fragment>
                 ))}

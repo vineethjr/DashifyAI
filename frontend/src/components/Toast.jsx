@@ -1,30 +1,52 @@
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { FiCheckCircle, FiAlertCircle, FiInfo } from "react-icons/fi";
 
 function Toast({ toast }) {
-  const accent =
+  const [paused, setPaused] = useState(false);
+
+  const Icon =
     toast?.type === "error"
-      ? "border-rose-400/40 text-rose-200"
+      ? FiAlertCircle
       : toast?.type === "success"
-      ? "border-amber-300/40 text-amber-100"
-      : "border-white/20 text-[#f6e9dc]";
+      ? FiCheckCircle
+      : FiInfo;
+
+  const iconColor =
+    toast?.type === "error"
+      ? "text-danger"
+      : toast?.type === "success"
+      ? "text-success"
+      : "text-accent";
 
   return (
     <div
       aria-live="polite"
-      className="film-overlay pointer-events-none fixed bottom-[9vh] inset-x-0 z-50 flex justify-center px-4"
+      className="export-hide pointer-events-none fixed bottom-5 right-5 z-50 flex justify-end"
     >
       <AnimatePresence>
         {toast?.visible && (
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 14 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className={`pointer-events-auto rounded-full border bg-black/80 backdrop-blur-xl px-6 py-2.5 shadow-2xl ${accent}`}
+            key={toast.message}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            className="pointer-events-auto relative overflow-hidden min-w-[260px] max-w-sm rounded-xl border border-border bg-surface px-4 py-3 shadow-xl"
           >
-            <p className="font-display italic text-sm md:text-base">
-              {toast.message}
-            </p>
+            <div className="flex items-center gap-2.5">
+              <Icon className={iconColor} size={16} />
+              <p className="text-sm font-medium text-fg">{toast.message}</p>
+            </div>
+            <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 1 }}
+              animate={paused ? { scaleX: 1 } : { scaleX: 0 }}
+              transition={{ duration: 3, ease: "linear" }}
+              className="absolute bottom-0 left-0 right-0 h-0.5 origin-left bg-accent"
+            />
           </motion.div>
         )}
       </AnimatePresence>
